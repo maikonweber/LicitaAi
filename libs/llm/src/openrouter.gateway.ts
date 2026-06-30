@@ -5,6 +5,7 @@ import {
   CompletionResult,
   EmbeddingRequest,
   LlmGateway,
+  StreamChunk,
   StructuredRequest,
 } from './llm-gateway';
 
@@ -27,6 +28,73 @@ export class OpenRouterGateway implements LlmGateway {
     return this.withFallback(models, (m) =>
       this.callChat(m, req.messages, req.temperature, req.maxTokens),
     );
+  }
+
+  async *stream(req: CompletionRequest): AsyncGenerator<StreamChunk> {
+    const model = req.model ?? 'openai/gpt-4o-mini';
+    if (!this.apiKey) {
+      const mock = 'Resposta simulada em streaming para desenvolvimento local.';
+      for (const word of mock.split(' ')) {
+        yield { delta: word + ' ' };
+        await sleep(40);
+      }
+      yield { delta: '', done: true, model: `${model} (mock)`, tokensIn: 0, tokensOut: 0, costUsd: 0 };
+      return;
+    }
+
+    const res = await fetch(`${this.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({
+        model,
+        messages: req.messages,
+        temperature: req.temperature ?? 0.7,
+        max_tokens: req.maxTokens ?? 1500,
+        stream: true,
+      }),
+    });
+
+    if (!res.ok || !res.body) {
+      throw new Error(`OpenRouter stream ${res.status}`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let tokensOut = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const payload = trimmed.slice(5).trim();
+        if (payload === '[DONE]') {
+          yield { delta: '', done: true, model, tokensIn: 0, tokensOut, costUsd: 0 };
+          return;
+        }
+        try {
+          const json = JSON.parse(payload) as {
+            choices?: { delta?: { content?: string } }[];
+          };
+          const delta = json.choices?.[0]?.delta?.content ?? '';
+          if (delta) {
+            tokensOut += 1;
+            yield { delta };
+          }
+        } catch {
+          // ignora linhas malformadas
+        }
+      }
+    }
+
+    yield { delta: '', done: true, model, tokensIn: 0, tokensOut, costUsd: 0 };
   }
 
   async completeStructured<T>(
@@ -131,4 +199,8 @@ export class OpenRouterGateway implements LlmGateway {
       'X-Title': 'LicitaMais AI',
     };
   }
+}
+
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
 }

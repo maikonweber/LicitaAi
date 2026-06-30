@@ -13,6 +13,7 @@ import { DocumentoOrmEntity } from './documento.orm-entity';
 import { ResumoIaOrmEntity } from './resumo-ia.orm-entity';
 import { AlertRuleOrmEntity } from './alert-rule.orm-entity';
 import { FavoriteOrmEntity } from './favorite.orm-entity';
+import { FilterOrmEntity } from './filter.orm-entity';
 import { OutboxEventOrmEntity } from './outbox-event.orm-entity';
 import { AuditLogOrmEntity } from './audit-log.orm-entity';
 import { DocChunkOrmEntity } from './doc-chunk.orm-entity';
@@ -38,6 +39,7 @@ export const entities = [
   ResumoIaOrmEntity,
   AlertRuleOrmEntity,
   FavoriteOrmEntity,
+  FilterOrmEntity,
   OutboxEventOrmEntity,
   AuditLogOrmEntity,
   DocChunkOrmEntity,
@@ -63,6 +65,7 @@ export * from './documento.orm-entity';
 export * from './resumo-ia.orm-entity';
 export * from './alert-rule.orm-entity';
 export * from './favorite.orm-entity';
+export * from './filter.orm-entity';
 export * from './outbox-event.orm-entity';
 export * from './audit-log.orm-entity';
 export * from './doc-chunk.orm-entity';

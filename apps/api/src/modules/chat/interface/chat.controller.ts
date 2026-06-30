@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Response } from 'express';
 import { Role } from '@licitamais/shared-kernel';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../common/guards/roles.guard';
@@ -39,12 +40,37 @@ export class ChatController {
 
   @Post('sessions/:id/messages')
   @Roles(Role.USER)
-  @ApiOperation({ summary: 'Enviar pergunta (RAG + LLM)' })
+  @ApiOperation({ summary: 'Enviar pergunta (RAG + LLM — resposta JSON)' })
   ask(
     @CurrentTenant() tenantId: string,
     @Param('id') id: string,
     @Body() dto: AskDto,
   ) {
     return this.chat.ask({ tenantId, sessionId: id, question: dto.question });
+  }
+
+  @Post('sessions/:id/messages/stream')
+  @Roles(Role.USER)
+  @ApiOperation({ summary: 'Enviar pergunta com resposta em SSE (streaming)' })
+  async askStream(
+    @CurrentTenant() tenantId: string,
+    @Param('id') id: string,
+    @Body() dto: AskDto,
+    @Res() res: Response,
+  ) {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    for await (const event of this.chat.askStream({
+      tenantId,
+      sessionId: id,
+      question: dto.question,
+    })) {
+      res.write(`event: ${event.type}\ndata: ${JSON.stringify(event.data)}\n\n`);
+    }
+
+    res.end();
   }
 }

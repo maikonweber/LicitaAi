@@ -38,3 +38,22 @@ export class BuscarLicitacoesDto {
   @Max(100)
   limit?: number;
 }
+
+export class BuscaSemanticaDto {
+  @ApiPropertyOptional()
+  @IsString()
+  q!: string;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsString({ each: true })
+  uf?: string[];
+
+  @ApiPropertyOptional({ default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number;
+}

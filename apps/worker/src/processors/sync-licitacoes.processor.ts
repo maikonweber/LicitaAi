@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { Job } from 'bullmq';
 import { createHash } from 'crypto';
 import { LicitacaoOrmEntity, OutboxEventOrmEntity } from '@licitamais/database';
+import { LicitacaoIndexerService } from '@licitamais/rag-core';
 import { QUEUE_SYNC_LICITACOES } from '../queues/queue.constants';
 import { PncpClient } from '../pncp/pncp.client';
 
@@ -14,6 +15,7 @@ export class SyncLicitacoesProcessor extends WorkerHost {
 
   constructor(
     private readonly pncp: PncpClient,
+    private readonly licitacaoIndexer: LicitacaoIndexerService,
     @InjectRepository(LicitacaoOrmEntity) private readonly licitacoes: Repository<LicitacaoOrmEntity>,
     @InjectRepository(OutboxEventOrmEntity) private readonly outbox: Repository<OutboxEventOrmEntity>,
   ) {
@@ -44,6 +46,13 @@ export class SyncLicitacoesProcessor extends WorkerHost {
       entity.raw = raw as Record<string, unknown>;
 
       await this.licitacoes.save(entity);
+
+      await this.licitacaoIndexer.indexLicitacao({
+        id: entity.id,
+        objeto: entity.objeto,
+        uf: entity.uf,
+        valorEstimado: entity.valorEstimado ? Number(entity.valorEstimado) : undefined,
+      });
 
       await this.outbox.save(
         this.outbox.create({

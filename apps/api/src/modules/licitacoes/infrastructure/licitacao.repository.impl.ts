@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { FavoriteOrmEntity, LicitacaoOrmEntity } from '@licitamais/database';
+import { LicitacaoIndexerService } from '@licitamais/rag-core';
 import { PaginatedResult } from '@licitamais/shared-kernel';
 import {
   LicitacaoDto,
@@ -14,6 +15,7 @@ export class LicitacaoRepositoryImpl implements LicitacaoRepository {
   constructor(
     @InjectRepository(LicitacaoOrmEntity) private readonly repo: Repository<LicitacaoOrmEntity>,
     @InjectRepository(FavoriteOrmEntity) private readonly favorites: Repository<FavoriteOrmEntity>,
+    private readonly licitacaoIndexer: LicitacaoIndexerService,
   ) {}
 
   async search(criteria: LicitacaoSearchCriteria): Promise<PaginatedResult<LicitacaoDto>> {
@@ -42,11 +44,33 @@ export class LicitacaoRepositoryImpl implements LicitacaoRepository {
 
     return {
       data,
-      meta: {
-        limit,
-        nextCursor: hasMore ? data[data.length - 1]?.id : undefined,
-      },
+      meta: { limit, nextCursor: hasMore ? data[data.length - 1]?.id : undefined },
     };
+  }
+
+  async semanticSearch(
+    query: string,
+    options?: { uf?: string[]; limit?: number },
+  ): Promise<LicitacaoDto[]> {
+    const limit = Math.min(options?.limit ?? 20, 50);
+    const hits = await this.licitacaoIndexer.semanticSearch(query, limit, options?.uf);
+    if (!hits.length) {
+      const fallback = await this.search({ q: query, uf: options?.uf, limit });
+      return fallback.data;
+    }
+
+    const ids = hits.map((h) => h.licitacaoId);
+    const entities = await this.repo.find({ where: { id: In(ids) } });
+    const byId = new Map(entities.map((e) => [e.id, e]));
+
+    const results: LicitacaoDto[] = [];
+    for (const h of hits) {
+      const entity = byId.get(h.licitacaoId);
+      if (entity) {
+        results.push({ ...this.toDto(entity), score: h.score });
+      }
+    }
+    return results;
   }
 
   async findById(id: string): Promise<LicitacaoDto | null> {
@@ -59,6 +83,53 @@ export class LicitacaoRepositoryImpl implements LicitacaoRepository {
 
   async favorite(tenantId: string, userId: string, licitacaoId: string): Promise<void> {
     await this.favorites.upsert({ tenantId, userId, licitacaoId }, ['tenantId', 'userId', 'licitacaoId']);
+  }
+
+  async unfavorite(tenantId: string, userId: string, licitacaoId: string): Promise<void> {
+    await this.favorites.delete({ tenantId, userId, licitacaoId });
+  }
+
+  async listFavorites(
+    tenantId: string,
+    userId: string,
+    limit = 20,
+    cursor?: string,
+  ): Promise<PaginatedResult<LicitacaoDto>> {
+    const take = Math.min(limit, 100);
+    const qb = this.favorites
+      .createQueryBuilder('f')
+      .where('f.tenant_id = :tenantId', { tenantId })
+      .andWhere('f.user_id = :userId', { userId })
+      .orderBy('f.licitacao_id', 'DESC')
+      .take(take + 1);
+
+    if (cursor) {
+      qb.andWhere('f.licitacao_id < :cursor', { cursor });
+    }
+
+    const favs = await qb.getMany();
+    const hasMore = favs.length > take;
+    const page = hasMore ? favs.slice(0, take) : favs;
+    const ids = page.map((f) => f.licitacaoId);
+
+    if (!ids.length) {
+      return { data: [], meta: { limit: take } };
+    }
+
+    const licitacoes = await this.repo.find({ where: { id: In(ids) } });
+    const byId = new Map(licitacoes.map((l) => [l.id, l]));
+    const data = page
+      .map((f) => byId.get(f.licitacaoId))
+      .filter((l): l is LicitacaoOrmEntity => !!l)
+      .map(this.toDto);
+
+    return {
+      data,
+      meta: {
+        limit: take,
+        nextCursor: hasMore ? page[page.length - 1]?.licitacaoId : undefined,
+      },
+    };
   }
 
   private toDto(entity: LicitacaoOrmEntity): LicitacaoDto {

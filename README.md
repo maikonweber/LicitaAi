@@ -15,6 +15,7 @@ apps/
   api/          # REST API + Swagger
   worker/       # Processadores BullMQ (sync PNCP, RAG, IA)
   scheduler/    # Jobs repetíveis
+  web/          # Frontend Next.js (porta 3001)
 libs/
   shared-kernel/  # DDD base (Entity, DomainEvent, Roles)
   config/         # Env validado com Zod
@@ -31,8 +32,15 @@ docker/         # Docker Compose + Dockerfile
 ### 1. Infraestrutura
 
 ```bash
+# Só Postgres, Redis, Qdrant, MinIO e Mailhog
 docker compose -f docker/docker-compose.yml up -d
+
+# Stack completa (API + Worker + Scheduler + Frontend Next.js)
+docker compose -f docker/docker-compose.yml --profile app up -d --build
 ```
+
+- Infra: Postgres `5432`, Redis `6379`, Qdrant `6333`, MinIO `9000`/`9001`, Mailhog `8025`
+- Com `--profile app`: API `3000`, Web `3001`
 
 ### 2. Configuração
 
@@ -106,7 +114,8 @@ Ver [docs/README.md](./docs/README.md) para PRD, arquitetura C4, multi-tenant, m
 | `npm run start:scheduler` | Scheduler |
 | `npm run build` | Build de todos os apps |
 | `npm run seed` | Seed de planos |
-| `npm run migration:run` | Rodar migrations |
+| `npm run dev:web` | Frontend Next.js (porta 3001) |
+| `npm run build:web` | Build do frontend |
 
 ## Endpoints de IA / RAG / Chat
 
@@ -120,6 +129,7 @@ Ver [docs/README.md](./docs/README.md) para PRD, arquitetura C4, multi-tenant, m
 | GET | `/v1/documents/search` | **Busca híbrida** (denso + BM25, fusão RRF) |
 | POST | `/v1/chat/sessions` | Criar sessão de chat |
 | POST | `/v1/chat/sessions/:id/messages` | Perguntar (RAG + LLM com citações) |
+| POST | `/v1/chat/sessions/:id/messages/stream` | Perguntar com **SSE streaming** (`event: token|citations|done`) |
 | GET | `/v1/chat/sessions/:id/messages` | Histórico |
 | GET | `/v1/dashboard/kpis` | KPIs do tenant |
 | GET | `/v1/billing/plans` | Planos disponíveis (público) |
@@ -128,6 +138,27 @@ Ver [docs/README.md](./docs/README.md) para PRD, arquitetura C4, multi-tenant, m
 | POST | `/v1/billing/cancel` | Cancelar (fim do período) |
 | GET | `/v1/billing/invoices` | Faturas |
 | POST | `/v1/billing/webhooks/stripe` | Webhook Stripe |
+
+## Auth, licitações, alertas e filtros
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/v1/auth/verify-email` | Confirmar e-mail após cadastro |
+| POST | `/v1/auth/resend-verification` | Reenviar e-mail de verificação |
+| POST | `/v1/auth/forgot-password` | Solicitar reset de senha |
+| POST | `/v1/auth/reset-password` | Redefinir senha com token |
+| POST | `/v1/auth/mfa/verify` | Concluir login com código TOTP |
+| POST | `/v1/auth/mfa/enable` | Iniciar MFA (retorna secret + otpauth URL) |
+| POST | `/v1/auth/mfa/confirm` | Ativar MFA |
+| POST | `/v1/auth/mfa/disable` | Desativar MFA |
+| GET | `/v1/licitacoes/search` | Busca semântica (Qdrant collection `licitacoes`) |
+| GET | `/v1/favorites` | Listar favoritos do usuário |
+| DELETE | `/v1/licitacoes/:id/favorite` | Desfavoritar |
+| PATCH | `/v1/alerts/:id` | Editar regra de alerta |
+| DELETE | `/v1/alerts/:id` | Excluir (desativar) alerta |
+| GET/POST/PATCH/DELETE | `/v1/filters` | CRUD de filtros salvos |
+
+> Após `register`, um e-mail de verificação é enviado (SMTP/Mailhog). Login com senha exige `emailVerifiedAt`. Em dev, se o SMTP falhar, o link aparece nos logs da API.
 
 > A IA usa **OpenRouter** com fallback entre modelos (Claude → GPT → Gemini). Sem `OPENROUTER_API_KEY` configurada, o gateway retorna respostas/embeddings simulados para permitir desenvolvimento local. O RAG requer **Qdrant** ativo (Docker Compose).
 
@@ -157,7 +188,9 @@ Ver [docs/README.md](./docs/README.md) para PRD, arquitetura C4, multi-tenant, m
 - [x] Hybrid search (denso + BM25 com fusão RRF no Qdrant)
 - [x] OCR dedicado para PDFs escaneados (Tesseract — fallback quando pdf-parse extrai < 40 chars)
 - [x] Refresh token rotation com Redis (detecção de reuso, famílias)
-- [x] Billing Stripe (checkout, webhooks, faturas, quotas)
+- [x] Verificação de e-mail, reset de senha e MFA (TOTP)
+- [x] Favoritos (listar/desfavoritar), busca semântica de licitações, filtros salvos
+- [x] Chat SSE streaming
 - [ ] Mercado Pago + Asaas (V2)
 - [ ] RLS PostgreSQL por tenant
 - [ ] Testes com Testcontainers

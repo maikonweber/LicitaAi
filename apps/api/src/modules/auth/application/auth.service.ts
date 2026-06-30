@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -8,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
 import * as argon2 from 'argon2';
+import { generateSecret, generateURI, verify } from 'otplib';
 import {
   MembershipOrmEntity,
   SubscriptionOrmEntity,
@@ -17,12 +19,21 @@ import {
 import { Role } from '@licitamais/shared-kernel';
 import { JwtPayload } from '../../../common/decorators/auth.decorators';
 import { RefreshTokenStore } from '../infrastructure/refresh-token.store';
+import { AuthTokenStore } from '../infrastructure/auth-token.store';
+import { MailService } from '../infrastructure/mail.service';
 
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
   user: { id: string; email: string; name?: string; tenantId: string; role: Role };
 }
+
+export interface MfaRequiredResponse {
+  mfaRequired: true;
+  mfaToken: string;
+}
+
+export type LoginResult = AuthTokens | MfaRequiredResponse;
 
 interface RefreshJwtPayload extends JwtPayload {
   type: 'refresh';
@@ -39,6 +50,8 @@ export class AuthService {
     @InjectRepository(SubscriptionOrmEntity) private readonly subscriptions: Repository<SubscriptionOrmEntity>,
     private readonly jwt: JwtService,
     private readonly refreshStore: RefreshTokenStore,
+    private readonly authTokens: AuthTokenStore,
+    private readonly mail: MailService,
     private readonly config: ConfigService,
   ) {}
 
@@ -90,10 +103,13 @@ export class AuthService {
     });
     await this.subscriptions.save(subscription);
 
+    const verifyToken = await this.authTokens.issue('email_verify', user.id, 24 * 3600);
+    await this.mail.sendVerificationEmail(user.email, verifyToken);
+
     return this.issueTokens(user, tenant.id, Role.ADMIN);
   }
 
-  async login(email: string, password: string): Promise<AuthTokens> {
+  async login(email: string, password: string): Promise<LoginResult> {
     const user = await this.users.findOne({
       where: { email: email.toLowerCase() },
       relations: ['memberships'],
@@ -103,10 +119,114 @@ export class AuthService {
     const valid = await argon2.verify(user.passwordHash, password);
     if (!valid) throw new Error('Credenciais inválidas');
 
+    if (!user.emailVerifiedAt) {
+      throw new UnauthorizedException('E-mail não verificado. Verifique sua caixa de entrada.');
+    }
+
     const membership = user.memberships.find((m) => m.status === 'ACTIVE');
     if (!membership) throw new Error('Usuário sem organização ativa');
 
+    if (user.mfaEnabled && user.mfaSecret) {
+      const mfaToken = await this.authTokens.issue('mfa_pending', user.id, 300);
+      return { mfaRequired: true, mfaToken };
+    }
+
     return this.issueTokens(user, membership.tenantId, membership.role as Role);
+  }
+
+  async verifyMfaLogin(mfaToken: string, code: string): Promise<AuthTokens> {
+    const userId = await this.authTokens.consume('mfa_pending', mfaToken);
+    if (!userId) throw new UnauthorizedException('Sessão MFA expirada');
+
+    const user = await this.users.findOne({
+      where: { id: userId },
+      relations: ['memberships'],
+    });
+    if (!user?.mfaSecret || !(await verify({ token: code, secret: user.mfaSecret })).valid) {
+      throw new UnauthorizedException('Código MFA inválido');
+    }
+
+    const membership = user.memberships.find((m) => m.status === 'ACTIVE');
+    if (!membership) throw new UnauthorizedException('Usuário sem organização ativa');
+
+    return this.issueTokens(user, membership.tenantId, membership.role as Role);
+  }
+
+  async verifyEmail(token: string): Promise<{ success: boolean }> {
+    const userId = await this.authTokens.consume('email_verify', token);
+    if (!userId) throw new BadRequestException('Token inválido ou expirado');
+
+    await this.users.update(userId, { emailVerifiedAt: new Date() });
+    return { success: true };
+  }
+
+  async resendVerification(email: string): Promise<{ success: boolean }> {
+    const user = await this.users.findOne({ where: { email: email.toLowerCase() } });
+    if (user && !user.emailVerifiedAt) {
+      const token = await this.authTokens.issue('email_verify', user.id, 24 * 3600);
+      await this.mail.sendVerificationEmail(user.email, token);
+    }
+    return { success: true };
+  }
+
+  async forgotPassword(email: string): Promise<{ success: boolean }> {
+    const user = await this.users.findOne({ where: { email: email.toLowerCase() } });
+    if (user) {
+      const token = await this.authTokens.issue('password_reset', user.id, 3600);
+      await this.mail.sendPasswordResetEmail(user.email, token);
+    }
+    return { success: true };
+  }
+
+  async resetPassword(token: string, password: string): Promise<{ success: boolean }> {
+    const userId = await this.authTokens.consume('password_reset', token);
+    if (!userId) throw new BadRequestException('Token inválido ou expirado');
+
+    const passwordHash = await argon2.hash(password);
+    await this.users.update(userId, { passwordHash });
+    return { success: true };
+  }
+
+  async enableMfa(userId: string): Promise<{ secret: string; otpauthUrl: string }> {
+    const user = await this.users.findOne({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('Usuário não encontrado');
+
+    const secret = generateSecret();
+    await this.users.update(userId, { mfaSecret: secret, mfaEnabled: false });
+
+    const otpauthUrl = generateURI({
+      issuer: 'LicitaMais AI',
+      label: user.email,
+      secret,
+    });
+    return { secret, otpauthUrl };
+  }
+
+  async confirmMfa(userId: string, code: string): Promise<{ success: boolean }> {
+    const user = await this.users.findOne({ where: { id: userId } });
+    if (!user?.mfaSecret) throw new BadRequestException('MFA não iniciado');
+
+    if (!(await verify({ token: code, secret: user.mfaSecret })).valid) {
+      throw new BadRequestException('Código inválido');
+    }
+
+    await this.users.update(userId, { mfaEnabled: true });
+    return { success: true };
+  }
+
+  async disableMfa(userId: string, code: string, password: string): Promise<{ success: boolean }> {
+    const user = await this.users.findOne({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('Usuário não encontrado');
+
+    const valid = await argon2.verify(user.passwordHash, password);
+    if (!valid) throw new UnauthorizedException('Senha incorreta');
+
+    if (!user.mfaSecret || !(await verify({ token: code, secret: user.mfaSecret })).valid) {
+      throw new BadRequestException('Código MFA inválido');
+    }
+
+    await this.users.update(userId, { mfaEnabled: false, mfaSecret: undefined });
+    return { success: true };
   }
 
   async refresh(refreshToken: string): Promise<AuthTokens> {

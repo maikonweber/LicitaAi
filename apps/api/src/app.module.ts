@@ -19,6 +19,7 @@ import { RagModule } from './modules/rag/rag.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { BillingModule } from './modules/billing/billing.module';
+import { FiltersModule } from './modules/filters/filters.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 
 @Module({
@@ -42,6 +43,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     ChatModule,
     DashboardModule,
     BillingModule,
+    FiltersModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

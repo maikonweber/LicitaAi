@@ -18,6 +18,15 @@ export interface CompletionResult {
   costUsd: number;
 }
 
+export interface StreamChunk {
+  delta: string;
+  done?: boolean;
+  model?: string;
+  tokensIn?: number;
+  tokensOut?: number;
+  costUsd?: number;
+}
+
 export interface StructuredRequest {
   messages: LlmMessage[];
   schemaName: string;
@@ -32,6 +41,7 @@ export interface EmbeddingRequest {
 
 export interface LlmGateway {
   complete(req: CompletionRequest): Promise<CompletionResult>;
+  stream(req: CompletionRequest): AsyncGenerator<StreamChunk>;
   completeStructured<T>(req: StructuredRequest): Promise<{ data: T; usage: CompletionResult }>;
   embed(req: EmbeddingRequest): Promise<number[][]>;
 }
