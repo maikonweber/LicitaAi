@@ -91,10 +91,30 @@ Ver [docs/README.md](./docs/README.md) para PRD, arquitetura C4, multi-tenant, m
 | `npm run seed` | Seed de planos |
 | `npm run migration:run` | Rodar migrations |
 
+## Endpoints de IA / RAG / Chat
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/v1/ai/licitacoes/:id/resumo` | Resumo executivo + classificação + risco (structured output) |
+| POST | `/v1/documents/ingest-text` | Ingerir e indexar texto no Qdrant |
+| POST | `/v1/documents/:id/reindex` | Reindexar documento |
+| GET | `/v1/documents/:id/status` | Status de indexação |
+| GET | `/v1/documents/search` | Busca semântica |
+| POST | `/v1/chat/sessions` | Criar sessão de chat |
+| POST | `/v1/chat/sessions/:id/messages` | Perguntar (RAG + LLM com citações) |
+| GET | `/v1/chat/sessions/:id/messages` | Histórico |
+| GET | `/v1/dashboard/kpis` | KPIs do tenant |
+
+> A IA usa **OpenRouter** com fallback entre modelos (Claude → GPT → Gemini). Sem `OPENROUTER_API_KEY` configurada, o gateway retorna respostas/embeddings simulados para permitir desenvolvimento local. O RAG requer **Qdrant** ativo (Docker Compose).
+
 ## Próximos passos (roadmap de implementação)
 
-- [ ] Módulo RAG completo (OCR → chunk → Qdrant)
-- [ ] Integração OpenRouter (resumo, classificação, chat)
+- [x] Integração OpenRouter (resumo, classificação, risco)
+- [x] Módulo RAG (chunk → embeddings → Qdrant → retrieval)
+- [x] Chat IA com citações
+- [x] Dashboard de KPIs
+- [ ] Pipeline de OCR no worker (PDF → texto)
+- [ ] Hybrid search (denso + BM25)
 - [ ] Refresh token rotation com Redis
 - [ ] Billing Stripe
 - [ ] RLS PostgreSQL por tenant

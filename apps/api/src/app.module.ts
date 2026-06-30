@@ -11,6 +11,11 @@ import { LicitacoesModule } from './modules/licitacoes/licitacoes.module';
 import { AlertsModule } from './modules/alerts/alerts.module';
 import { EventsModule } from './modules/events/events.module';
 import { QueueModule } from './modules/queue/queue.module';
+import { LlmModule } from './modules/llm/llm.module';
+import { IaModule } from './modules/ia/ia.module';
+import { RagModule } from './modules/rag/rag.module';
+import { ChatModule } from './modules/chat/chat.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 
 @Module({
@@ -20,12 +25,17 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     CqrsModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     QueueModule,
+    LlmModule,
     HealthModule,
     AuthModule,
     TenantModule,
     LicitacoesModule,
     AlertsModule,
     EventsModule,
+    IaModule,
+    RagModule,
+    ChatModule,
+    DashboardModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
