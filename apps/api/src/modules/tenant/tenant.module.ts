@@ -10,10 +10,12 @@ import {
 } from '@licitamais/database';
 import { TenantController } from './interface/tenant.controller';
 import { TenantService } from './application/tenant.service';
+import { BillingModule } from '../billing/billing.module';
 
 @Module({
   imports: [
     CqrsModule,
+    BillingModule,
     TypeOrmModule.forFeature([
       TenantOrmEntity,
       MembershipOrmEntity,

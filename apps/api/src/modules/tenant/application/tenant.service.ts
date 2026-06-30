@@ -9,6 +9,7 @@ import {
   TenantOrmEntity,
 } from '@licitamais/database';
 import { NotFoundError } from '@licitamais/shared-kernel';
+import { QuotaService } from '../../billing/application/quota.service';
 
 @Injectable()
 export class TenantService {
@@ -17,6 +18,7 @@ export class TenantService {
     @InjectRepository(MembershipOrmEntity) private readonly memberships: Repository<MembershipOrmEntity>,
     @InjectRepository(InviteOrmEntity) private readonly invites: Repository<InviteOrmEntity>,
     @InjectRepository(SubscriptionOrmEntity) private readonly subscriptions: Repository<SubscriptionOrmEntity>,
+    private readonly quota: QuotaService,
   ) {}
 
   async getMyTenant(tenantId: string) {
@@ -39,6 +41,7 @@ export class TenantService {
   }
 
   async inviteUser(tenantId: string, email: string, role: string) {
+    await this.quota.assertSeatQuota(tenantId);
     const token = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
 

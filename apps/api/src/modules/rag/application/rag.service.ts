@@ -1,11 +1,18 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
-import { DocChunkOrmEntity, DocumentoOrmEntity } from '@licitamais/database';
-import { LLM_GATEWAY, LlmGateway } from '../../llm/domain/llm-gateway';
-import { ChunkingService } from './chunking.service';
-import { QdrantPoint, VECTOR_STORE, VectorStore } from '../domain/vector-store';
+import { DocumentoOrmEntity } from '@licitamais/database';
+import { MinioStorageService } from '@licitamais/storage';
+import { RagIndexerService } from '@licitamais/rag-core';
+import { QUEUE_RAG } from '../../queue/queue.module';
+
+export interface RagIndexJobData {
+  tenantId: string;
+  documentId: string;
+}
 
 @Injectable()
 export class RagService {
@@ -13,18 +20,50 @@ export class RagService {
 
   constructor(
     @InjectRepository(DocumentoOrmEntity) private readonly documentos: Repository<DocumentoOrmEntity>,
-    @InjectRepository(DocChunkOrmEntity) private readonly chunks: Repository<DocChunkOrmEntity>,
-    @Inject(VECTOR_STORE) private readonly vectorStore: VectorStore,
-    @Inject(LLM_GATEWAY) private readonly llm: LlmGateway,
-    private readonly chunking: ChunkingService,
+    private readonly storage: MinioStorageService,
+    private readonly ragIndexer: RagIndexerService,
+    @InjectQueue(QUEUE_RAG) private readonly ragQueue: Queue<RagIndexJobData>,
   ) {}
+
+  async uploadPdf(input: {
+    tenantId: string;
+    licitacaoId?: string;
+    nome: string;
+    buffer: Buffer;
+    mimeType: string;
+  }) {
+    const filename = `${randomUUID()}.pdf`;
+    const storageKey = this.storage.tenantKey(input.tenantId, filename);
+    await this.storage.upload(storageKey, input.buffer, input.mimeType);
+
+    const doc = await this.documentos.save(
+      this.documentos.create({
+        tenantId: input.tenantId,
+        licitacaoId: input.licitacaoId,
+        nome: input.nome,
+        storageKey,
+        mimeType: input.mimeType,
+        sizeBytes: String(input.buffer.length),
+        status: 'PENDING',
+      }),
+    );
+
+    await this.ragQueue.add(
+      'index',
+      { tenantId: input.tenantId, documentId: doc.id },
+      { jobId: `rag-${doc.id}`, removeOnComplete: true, attempts: 3 },
+    );
+
+    this.logger.log(`PDF ${doc.id} enviado ao MinIO e enfileirado para RAG`);
+    return { documentId: doc.id, status: 'PENDING', storageKey };
+  }
 
   async ingestText(input: {
     tenantId: string;
     licitacaoId?: string;
     nome: string;
     text: string;
-  }): Promise<{ documentId: string; chunks: number }> {
+  }) {
     const doc = await this.documentos.save(
       this.documentos.create({
         tenantId: input.tenantId,
@@ -36,114 +75,46 @@ export class RagService {
       }),
     );
 
-    try {
-      const textChunks = this.chunking.chunk(input.text);
-      if (!textChunks.length) {
-        await this.documentos.update(doc.id, { status: 'FAILED' });
-        return { documentId: doc.id, chunks: 0 };
-      }
+    const result = await this.ragIndexer.indexExistingDocument({
+      tenantId: input.tenantId,
+      documentId: doc.id,
+      licitacaoId: input.licitacaoId,
+      pages: [{ page: 1, text: input.text }],
+    });
 
-      const embeddings = await this.llm.embed({ input: textChunks.map((c) => c.content) });
-
-      const points: QdrantPoint[] = [];
-      const chunkEntities: DocChunkOrmEntity[] = [];
-
-      textChunks.forEach((chunk, i) => {
-        const pointId = randomUUID();
-        points.push({
-          id: pointId,
-          vector: embeddings[i],
-          payload: {
-            tenant_id: input.tenantId,
-            document_id: doc.id,
-            licitacao_id: input.licitacaoId,
-            page: chunk.page,
-            chunk_index: chunk.index,
-            content: chunk.content,
-          },
-        });
-        chunkEntities.push(
-          this.chunks.create({
-            tenantId: input.tenantId,
-            documentoId: doc.id,
-            licitacaoId: input.licitacaoId,
-            chunkIndex: chunk.index,
-            page: chunk.page,
-            content: chunk.content,
-            qdrantPointId: pointId,
-            tokenCount: Math.round(chunk.content.length / 4),
-          }),
-        );
-      });
-
-      await this.vectorStore.ensureCollection();
-      await this.vectorStore.upsert(points);
-      await this.chunks.save(chunkEntities);
-      await this.documentos.update(doc.id, { status: 'INDEXED' });
-
-      return { documentId: doc.id, chunks: points.length };
-    } catch (err) {
-      this.logger.error(`Falha ao indexar documento ${doc.id}: ${(err as Error).message}`);
-      await this.documentos.update(doc.id, { status: 'FAILED' });
-      throw err;
-    }
+    return { documentId: doc.id, chunks: result.chunks };
   }
 
-  async reindex(tenantId: string, documentId: string): Promise<{ chunks: number }> {
+  async reindex(tenantId: string, documentId: string) {
     const doc = await this.documentos.findOne({ where: { id: documentId, tenantId } });
     if (!doc) throw new NotFoundException('Documento não encontrado');
 
-    const existing = await this.chunks.find({
-      where: { documentoId: documentId, tenantId },
-      order: { chunkIndex: 'ASC' },
-    });
-    if (!existing.length) return { chunks: 0 };
+    if (doc.storageKey.startsWith('inline/')) {
+      throw new NotFoundException('Reindexação de texto inline não suportada — re-ingira o texto');
+    }
 
-    await this.vectorStore.deleteByDocument(tenantId, documentId);
-    const embeddings = await this.llm.embed({ input: existing.map((c) => c.content) });
-
-    const points: QdrantPoint[] = existing.map((chunk, i) => {
-      const pointId = randomUUID();
-      chunk.qdrantPointId = pointId;
-      return {
-        id: pointId,
-        vector: embeddings[i],
-        payload: {
-          tenant_id: tenantId,
-          document_id: documentId,
-          licitacao_id: chunk.licitacaoId,
-          page: chunk.page,
-          chunk_index: chunk.chunkIndex,
-          content: chunk.content,
-        },
-      };
-    });
-
-    await this.vectorStore.upsert(points);
-    await this.chunks.save(existing);
-    await this.documentos.update(documentId, { status: 'INDEXED' });
-
-    return { chunks: points.length };
+    await this.documentos.update(doc.id, { status: 'PENDING' });
+    await this.ragQueue.add(
+      'index',
+      { tenantId, documentId },
+      { jobId: `rag-reindex-${doc.id}-${Date.now()}`, removeOnComplete: true, attempts: 3 },
+    );
+    return { documentId, status: 'PENDING' };
   }
 
   async getStatus(tenantId: string, documentId: string) {
     const doc = await this.documentos.findOne({ where: { id: documentId, tenantId } });
     if (!doc) throw new NotFoundException('Documento não encontrado');
-    return { id: doc.id, nome: doc.nome, status: doc.status };
+    return { id: doc.id, nome: doc.nome, status: doc.status, pages: doc.pages };
   }
 
-  async search(input: {
+  search(input: {
     tenantId: string;
     query: string;
     licitacaoId?: string;
     documentId?: string;
     topK?: number;
   }) {
-    const [embedding] = await this.llm.embed({ input: [input.query] });
-    return this.vectorStore.search(
-      embedding,
-      { tenantId: input.tenantId, licitacaoId: input.licitacaoId, documentId: input.documentId },
-      input.topK ?? 8,
-    );
+    return this.ragIndexer.hybridSearch(input);
   }
 }

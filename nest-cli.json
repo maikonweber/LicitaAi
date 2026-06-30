@@ -63,6 +63,33 @@
       "compilerOptions": {
         "tsConfigPath": "libs/database/tsconfig.lib.json"
       }
+    },
+    "storage": {
+      "type": "library",
+      "root": "libs/storage",
+      "entryFile": "index",
+      "sourceRoot": "libs/storage/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/storage/tsconfig.lib.json"
+      }
+    },
+    "rag-core": {
+      "type": "library",
+      "root": "libs/rag-core",
+      "entryFile": "index",
+      "sourceRoot": "libs/rag-core/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/rag-core/tsconfig.lib.json"
+      }
+    },
+    "llm": {
+      "type": "library",
+      "root": "libs/llm",
+      "entryFile": "index",
+      "sourceRoot": "libs/llm/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/llm/tsconfig.lib.json"
+      }
     }
   }
 }

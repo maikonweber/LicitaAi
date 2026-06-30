@@ -45,6 +45,11 @@ export const envSchema = z.object({
 
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_PRICE_STARTER: z.string().optional(),
+  STRIPE_PRICE_PRO: z.string().optional(),
+  STRIPE_PRICE_BUSINESS: z.string().optional(),
+  STRIPE_SUCCESS_URL: z.string().url().default('http://localhost:3001/billing/success'),
+  STRIPE_CANCEL_URL: z.string().url().default('http://localhost:3001/billing/cancel'),
 
   CORS_ORIGINS: z.string().default('http://localhost:3001'),
 });

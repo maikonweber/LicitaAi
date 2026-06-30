@@ -11,11 +11,14 @@ import { LicitacoesModule } from './modules/licitacoes/licitacoes.module';
 import { AlertsModule } from './modules/alerts/alerts.module';
 import { EventsModule } from './modules/events/events.module';
 import { QueueModule } from './modules/queue/queue.module';
-import { LlmModule } from './modules/llm/llm.module';
+import { LlmModule } from '@licitamais/llm';
+import { StorageModule } from '@licitamais/storage';
+import { RagCoreModule } from '@licitamais/rag-core';
 import { IaModule } from './modules/ia/ia.module';
 import { RagModule } from './modules/rag/rag.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { BillingModule } from './modules/billing/billing.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 
 @Module({
@@ -26,6 +29,8 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     QueueModule,
     LlmModule,
+    StorageModule,
+    RagCoreModule,
     HealthModule,
     AuthModule,
     TenantModule,
@@ -36,6 +41,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     RagModule,
     ChatModule,
     DashboardModule,
+    BillingModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -23,7 +23,13 @@
       "@licitamais/config": ["libs/config/src"],
       "@licitamais/config/*": ["libs/config/src/*"],
       "@licitamais/database": ["libs/database/src"],
-      "@licitamais/database/*": ["libs/database/src/*"]
+      "@licitamais/database/*": ["libs/database/src/*"],
+      "@licitamais/storage": ["libs/storage/src"],
+      "@licitamais/storage/*": ["libs/storage/src/*"],
+      "@licitamais/rag-core": ["libs/rag-core/src"],
+      "@licitamais/rag-core/*": ["libs/rag-core/src/*"],
+      "@licitamais/llm": ["libs/llm/src"],
+      "@licitamais/llm/*": ["libs/llm/src/*"]
     }
   }
 }

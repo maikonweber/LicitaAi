@@ -2,8 +2,9 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChatMessageOrmEntity, ChatSessionOrmEntity } from '@licitamais/database';
-import { LLM_GATEWAY, LlmGateway } from '../../llm/domain/llm-gateway';
+import { LLM_GATEWAY, LlmGateway } from '@licitamais/llm';
 import { AiUsageService } from '../../llm/application/ai-usage.service';
+import { QuotaService } from '../../billing/application/quota.service';
 import { RagService } from '../../rag/application/rag.service';
 
 export interface ChatAnswer {
@@ -19,6 +20,7 @@ export class ChatService {
     @Inject(LLM_GATEWAY) private readonly llm: LlmGateway,
     private readonly rag: RagService,
     private readonly aiUsage: AiUsageService,
+    private readonly quota: QuotaService,
   ) {}
 
   async createSession(input: {
@@ -52,6 +54,8 @@ export class ChatService {
       where: { id: input.sessionId, tenantId: input.tenantId },
     });
     if (!session) throw new NotFoundException('Sessão não encontrada');
+
+    await this.quota.assertAiQuota(input.tenantId);
 
     await this.messages.save(
       this.messages.create({ sessionId: session.id, role: 'user', content: input.question }),

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AppConfigModule } from '@licitamais/config';
 import { DatabaseModule } from '@licitamais/database';
+import { StorageModule } from '@licitamais/storage';
+import { RagCoreModule } from '@licitamais/rag-core';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
 import { Env } from '@licitamais/config';
@@ -14,12 +16,17 @@ import {
 import { SyncLicitacoesProcessor } from './processors/sync-licitacoes.processor';
 import { SyncDocumentosProcessor } from './processors/sync-documentos.processor';
 import { OutboxProcessor } from './processors/outbox.processor';
+import { RagIndexProcessor } from './processors/rag-index.processor';
 import { PncpModule } from './pncp/pncp.module';
+import { PdfExtractorService } from './pdf/pdf-extractor.service';
+import { OcrService } from './pdf/ocr.service';
 
 @Module({
   imports: [
     AppConfigModule,
     DatabaseModule,
+    StorageModule,
+    RagCoreModule,
     PncpModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
@@ -39,6 +46,13 @@ import { PncpModule } from './pncp/pncp.module';
       { name: QUEUE_RAG },
     ),
   ],
-  providers: [SyncLicitacoesProcessor, SyncDocumentosProcessor, OutboxProcessor],
+  providers: [
+    SyncLicitacoesProcessor,
+    SyncDocumentosProcessor,
+    OutboxProcessor,
+    RagIndexProcessor,
+    PdfExtractorService,
+    OcrService,
+  ],
 })
 export class WorkerModule {}

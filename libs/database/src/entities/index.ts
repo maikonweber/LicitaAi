@@ -19,6 +19,8 @@ import { DocChunkOrmEntity } from './doc-chunk.orm-entity';
 import { ChatSessionOrmEntity } from './chat-session.orm-entity';
 import { ChatMessageOrmEntity } from './chat-message.orm-entity';
 import { AiUsageOrmEntity } from './ai-usage.orm-entity';
+import { InvoiceOrmEntity } from './invoice.orm-entity';
+import { WebhookEventOrmEntity } from './webhook-event.orm-entity';
 
 export const entities = [
   TenantOrmEntity,
@@ -42,6 +44,8 @@ export const entities = [
   ChatSessionOrmEntity,
   ChatMessageOrmEntity,
   AiUsageOrmEntity,
+  InvoiceOrmEntity,
+  WebhookEventOrmEntity,
 ];
 
 export * from './tenant.orm-entity';
@@ -65,3 +69,5 @@ export * from './doc-chunk.orm-entity';
 export * from './chat-session.orm-entity';
 export * from './chat-message.orm-entity';
 export * from './ai-usage.orm-entity';
+export * from './invoice.orm-entity';
+export * from './webhook-event.orm-entity';

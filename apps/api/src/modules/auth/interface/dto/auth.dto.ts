@@ -30,6 +30,18 @@ export class LoginDto {
   password!: string;
 }
 
+export class RefreshDto {
+  @ApiProperty()
+  @IsString()
+  refreshToken!: string;
+}
+
+export class LogoutDto {
+  @ApiProperty()
+  @IsString()
+  refreshToken!: string;
+}
+
 export class AuthResponseDto {
   @ApiProperty()
   accessToken!: string;

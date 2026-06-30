@@ -2,8 +2,9 @@ import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LicitacaoOrmEntity, ResumoIaOrmEntity } from '@licitamais/database';
-import { LLM_GATEWAY, LlmGateway } from '../../llm/domain/llm-gateway';
+import { LLM_GATEWAY, LlmGateway } from '@licitamais/llm';
 import { AiUsageService } from '../../llm/application/ai-usage.service';
+import { QuotaService } from '../../billing/application/quota.service';
 import { RESUMO_JSON_SCHEMA, ResumoIaResult } from '../domain/resumo.schema';
 
 @Injectable()
@@ -15,11 +16,14 @@ export class IaService {
     @InjectRepository(LicitacaoOrmEntity) private readonly licitacoes: Repository<LicitacaoOrmEntity>,
     @InjectRepository(ResumoIaOrmEntity) private readonly resumos: Repository<ResumoIaOrmEntity>,
     private readonly aiUsage: AiUsageService,
+    private readonly quota: QuotaService,
   ) {}
 
   async gerarResumo(tenantId: string, licitacaoId: string): Promise<ResumoIaResult> {
     const cached = await this.resumos.findOne({ where: { tenantId, licitacaoId } });
     if (cached) return this.toResult(cached);
+
+    await this.quota.assertAiQuota(tenantId);
 
     const licitacao = await this.licitacoes.findOne({
       where: { id: licitacaoId },

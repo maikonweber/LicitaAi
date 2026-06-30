@@ -11,6 +11,7 @@ import { AuthService } from './application/auth.service';
 import { JwtStrategy } from './infrastructure/jwt.strategy';
 import { RegisterHandler } from './application/commands/register.handler';
 import { LoginHandler } from './application/commands/login.handler';
+import { RefreshTokenStore } from './infrastructure/refresh-token.store';
 
 @Module({
   imports: [
@@ -26,7 +27,7 @@ import { LoginHandler } from './application/commands/login.handler';
     TypeOrmModule.forFeature([UserOrmEntity, TenantOrmEntity, MembershipOrmEntity, SubscriptionOrmEntity]),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, RegisterHandler, LoginHandler],
+  providers: [AuthService, JwtStrategy, RefreshTokenStore, RegisterHandler, LoginHandler],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}
