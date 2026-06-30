@@ -1,0 +1,35 @@
+import { Module } from '@nestjs/common';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { CqrsModule } from '@nestjs/cqrs';
+import { AppConfigModule } from '@licitamais/config';
+import { DatabaseModule } from '@licitamais/database';
+import { HealthModule } from './modules/health/health.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { TenantModule } from './modules/tenant/tenant.module';
+import { LicitacoesModule } from './modules/licitacoes/licitacoes.module';
+import { AlertsModule } from './modules/alerts/alerts.module';
+import { EventsModule } from './modules/events/events.module';
+import { QueueModule } from './modules/queue/queue.module';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+
+@Module({
+  imports: [
+    AppConfigModule,
+    DatabaseModule,
+    CqrsModule.forRoot(),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    QueueModule,
+    HealthModule,
+    AuthModule,
+    TenantModule,
+    LicitacoesModule,
+    AlertsModule,
+    EventsModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+  ],
+})
+export class AppModule {}
