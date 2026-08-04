@@ -18,7 +18,7 @@ import { BillingService } from '../application/billing.service';
 import { SubscribeDto } from './dto/billing.dto';
 
 @ApiTags('Billing')
-@Controller({ path: 'billing', version: '1' })
+@Controller('billing')
 export class BillingController {
   constructor(private readonly billing: BillingService) {}
 

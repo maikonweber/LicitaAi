@@ -1,6 +1,6 @@
 {
   "name": "licitamais-ai",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Plataforma SaaS de IA para licitações públicas brasileiras (PNCP)",
   "license": "UNLICENSED",
@@ -28,10 +28,12 @@
     "migration:revert": "npm run typeorm -- migration:revert -d libs/database/src/data-source.ts",
     "seed": "ts-node -r tsconfig-paths/register libs/database/src/seed.ts",
     "dev:web": "npm run dev -w apps/web",
-    "build:web": "npm run build -w apps/web"
+    "build:web": "npm run build -w apps/web",
+    "rebuild": "bash ops/rebuild.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1076.0",
+    "@aws-sdk/s3-request-presigner": "^3.1102.0",
     "@nestjs/bullmq": "^11.0.2",
     "@nestjs/common": "^11.0.12",
     "@nestjs/config": "^4.0.2",
@@ -61,6 +63,7 @@
     "pdf-to-img": "^6.2.0",
     "pg": "^8.14.1",
     "reflect-metadata": "^0.2.2",
+    "resend": "^6.18.1",
     "rxjs": "^7.8.2",
     "stripe": "^22.3.0",
     "tesseract.js": "^7.0.0",

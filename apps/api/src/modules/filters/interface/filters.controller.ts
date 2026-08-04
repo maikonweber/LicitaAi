@@ -10,7 +10,7 @@ import { CriarFiltroDto, AtualizarFiltroDto } from './dto/filters.dto';
 @ApiTags('Filtros salvos')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller({ path: 'filters', version: '1' })
+@Controller('filters')
 export class FiltersController {
   constructor(private readonly filters: FiltersService) {}
 

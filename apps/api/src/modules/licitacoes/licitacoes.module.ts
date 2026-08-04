@@ -12,12 +12,14 @@ import { BuscaSemanticaLicitacoesHandler } from './application/queries/busca-sem
 import { ListarFavoritosHandler } from './application/queries/listar-favoritos.handler';
 import { FavoritarLicitacaoHandler } from './application/commands/favoritar-licitacao.handler';
 import { DesfavoritarLicitacaoHandler } from './application/commands/desfavoritar-licitacao.handler';
+import { PncpArquivosService } from './infrastructure/pncp-arquivos.service';
 
 @Module({
   imports: [CqrsModule, RagCoreModule, TypeOrmModule.forFeature([LicitacaoOrmEntity, FavoriteOrmEntity])],
   controllers: [LicitacoesController, FavoritesController],
   providers: [
     { provide: LICITACAO_REPO, useClass: LicitacaoRepositoryImpl },
+    PncpArquivosService,
     BuscarLicitacoesHandler,
     ObterLicitacaoHandler,
     BuscaSemanticaLicitacoesHandler,

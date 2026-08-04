@@ -15,7 +15,10 @@ export class StripeGateway implements PaymentGateway {
   constructor(private readonly config: ConfigService) {
     const key = config.get<string>('STRIPE_SECRET_KEY');
     this.enabled = Boolean(key);
-    this.stripe = key ? new Stripe(key) : null;
+    // stripe@v22 CJS: module.exports = Stripe (Nest/tsc may wrap import as .default)
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const StripeCtor = require('stripe') as typeof Stripe;
+    this.stripe = key ? new StripeCtor(key) : null;
   }
 
   private client(): Stripe {

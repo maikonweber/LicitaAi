@@ -102,9 +102,57 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw await parseError(response);
   }
 
-  if (response.status === 204) {
+  // Nest often returns 200 with an empty body for void handlers (e.g. favorite).
+  if (response.status === 204 || response.status === 205) {
     return undefined as T;
   }
 
-  return (await response.json()) as T;
+  const text = await response.text();
+  if (!text.trim()) {
+    return undefined as T;
+  }
+
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new ApiError("Resposta inválida da API", response.status);
+  }
+}
+
+/** Authenticated binary download (PDF etc.) with the same token refresh as apiRequest. */
+export async function apiDownload(
+  path: string,
+  options: { accessToken?: string | null; skipAuth?: boolean; headers?: HeadersInit } = {},
+): Promise<Blob> {
+  const { accessToken, skipAuth, headers } = options;
+  const url = `${getApiBaseUrl()}${path.startsWith("/") ? path : `/${path}`}`;
+
+  const doFetch = async (token?: string | null) => {
+    const requestHeaders = new Headers(headers);
+    if (!skipAuth && token) {
+      requestHeaders.set("Authorization", `Bearer ${token}`);
+    }
+    return fetch(url, { headers: requestHeaders });
+  };
+
+  let token = accessToken;
+  if (!skipAuth && token === undefined) {
+    const { useAuthStore } = await import("@/lib/auth/store");
+    token = useAuthStore.getState().accessToken;
+  }
+
+  let response = await doFetch(token);
+
+  if (response.status === 401 && !skipAuth) {
+    const newToken = await refreshAccessToken();
+    if (newToken) {
+      response = await doFetch(newToken);
+    }
+  }
+
+  if (!response.ok) {
+    throw await parseError(response);
+  }
+
+  return response.blob();
 }

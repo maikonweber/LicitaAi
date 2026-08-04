@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,18 +16,25 @@ export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const setAuth = useAuthStore((s) => s.setAuth);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
+  const defaultEmail = searchParams.get("email") ?? "";
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleLogin() {
+    if (loading) return;
+
+    const email = emailRef.current?.value.trim() ?? "";
+    const password = passwordRef.current?.value ?? "";
+
+    if (!email || password.length < 8) {
+      toast.error("Informe e-mail e senha (mín. 8 caracteres)");
+      return;
+    }
+
     setLoading(true);
-    const form = new FormData(e.currentTarget);
-
     try {
-      const res = await authApi.login({
-        email: String(form.get("email")),
-        password: String(form.get("password")),
-      });
+      const res = await authApi.login({ email, password });
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -45,6 +52,13 @@ export default function LoginForm() {
     }
   }
 
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      void handleLogin();
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -52,19 +66,37 @@ export default function LoginForm() {
         <CardDescription>Acesse sua conta para monitorar licitações</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4">
+        {/* Sem <form> nativo — evita navegação GET/POST com senha na URL */}
+        <div className="space-y-4" onKeyDown={onKeyDown}>
           <div className="space-y-2">
             <Label htmlFor="email">E-mail</Label>
-            <Input id="email" name="email" type="email" required placeholder="marina@empresa.com" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              required
+              ref={emailRef}
+              defaultValue={defaultEmail}
+              placeholder="marina@empresa.com"
+              autoComplete="email"
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Senha</Label>
-            <Input id="password" name="password" type="password" required minLength={8} />
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              required
+              minLength={8}
+              ref={passwordRef}
+              autoComplete="current-password"
+            />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="button" className="w-full" disabled={loading} onClick={() => void handleLogin()}>
             {loading ? "Entrando..." : "Entrar"}
           </Button>
-        </form>
+        </div>
         <p className="mt-4 text-center text-sm text-zinc-500">
           Não tem conta?{" "}
           <Link href="/register" className="font-medium text-zinc-900 underline">

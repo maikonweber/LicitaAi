@@ -1,0 +1,253 @@
+[
+  {
+    "numeroControlePNCP": "00000000000123-1-000001/2026",
+    "numeroCompra": "001/2026",
+    "anoCompra": 2026,
+    "sequencialCompra": 1,
+    "processo": "2026.0.0123.0001",
+    "objetoCompra": "Aquisição de equipamentos de tecnologia da informação e licenças de software para modernização do parque tecnológico",
+    "valorTotalEstimado": 250000.5,
+    "dataPublicacaoPncp": "2026-08-02T12:00:00Z",
+    "dataAberturaProposta": "2026-08-10T14:00:00Z",
+    "dataEncerramentoProposta": "2026-08-20T17:00:00Z",
+    "modalidadeNome": "Pregão - Eletrônico",
+    "modoDisputaNome": "Aberto",
+    "situacaoCompraNome": "Divulgada no PNCP",
+    "tipoInstrumentoConvocatorioNome": "Edital",
+    "srp": false,
+    "usuarioNome": "ComprasNet",
+    "amparoLegal": {
+      "codigo": 1,
+      "nome": "Lei 14.133/2021, Art. 28, I",
+      "descricao": "Pregão: modalidade de licitação obrigatória para aquisição de bens e serviços comuns"
+    },
+    "informacaoComplementar": "Entrega parcelada conforme demanda das unidades. Garantia mínima de 12 meses.",
+    "linkSistemaOrigem": "https://www.gov.br/compras/pt-br",
+    "linkProcessoEletronico": "https://www.gov.br/compras/pt-br",
+    "unidadeOrgao": {
+      "ufSigla": "SP",
+      "ufNome": "São Paulo",
+      "municipioNome": "São Paulo",
+      "nomeUnidade": "Secretaria de Tecnologia",
+      "codigoIbge": "3550308"
+    },
+    "orgaoEntidade": {
+      "razaoSocial": "PREFEITURA MUNICIPAL DE SAO PAULO",
+      "cnpj": "46391540000129",
+      "poderId": "E",
+      "esferaId": "M"
+    },
+    "arquivos": [
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/46391540000129/compras/2026/1/arquivos/1",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/46391540000129/compras/2026/1/arquivos/1",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-02T12:00:00Z",
+        "cnpj": "46391540000129",
+        "anoCompra": 2026,
+        "sequencialCompra": 1,
+        "sequencialDocumento": 1,
+        "titulo": "Edital-001-2026.pdf",
+        "tipoDocumentoNome": "Edital",
+        "tipoDocumentoId": 2,
+        "tipoDocumentoDescricao": "Edital"
+      },
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/46391540000129/compras/2026/1/arquivos/2",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/46391540000129/compras/2026/1/arquivos/2",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-02T12:00:00Z",
+        "cnpj": "46391540000129",
+        "anoCompra": 2026,
+        "sequencialCompra": 1,
+        "sequencialDocumento": 2,
+        "titulo": "Anexo I - Termo de Referencia.pdf",
+        "tipoDocumentoNome": "Termo de Referência",
+        "tipoDocumentoId": 3
+      }
+    ]
+  },
+  {
+    "numeroControlePNCP": "00000000000456-1-000002/2026",
+    "numeroCompra": "045/2026",
+    "anoCompra": 2026,
+    "sequencialCompra": 2,
+    "processo": "SEI-23000.000456/2026-00",
+    "objetoCompra": "Contratação de serviço de manutenção de sistema de gestão e suporte técnico",
+    "valorTotalEstimado": 89000,
+    "dataPublicacaoPncp": "2026-08-03T09:30:00Z",
+    "dataAberturaProposta": "2026-08-12T10:00:00Z",
+    "dataEncerramentoProposta": "2026-08-22T18:00:00Z",
+    "modalidadeNome": "Pregão - Eletrônico",
+    "modoDisputaNome": "Aberto e Fechado",
+    "situacaoCompraNome": "Divulgada no PNCP",
+    "tipoInstrumentoConvocatorioNome": "Edital",
+    "srp": true,
+    "usuarioNome": "Bolsa Nacional De Compras - BNC",
+    "amparoLegal": {
+      "codigo": 1,
+      "nome": "Lei 14.133/2021, Art. 28, I",
+      "descricao": "Pregão eletrônico para serviços comuns de TI"
+    },
+    "informacaoComplementar": "Contrato com vigência de 12 meses, prorrogável. SLA 8x5.",
+    "linkSistemaOrigem": "https://bnc.org.br",
+    "unidadeOrgao": {
+      "ufSigla": "RJ",
+      "ufNome": "Rio de Janeiro",
+      "municipioNome": "Rio de Janeiro",
+      "nomeUnidade": "Secretaria de Administração",
+      "codigoIbge": "3304557"
+    },
+    "orgaoEntidade": {
+      "razaoSocial": "PREFEITURA DO RIO DE JANEIRO",
+      "cnpj": "42443350000105",
+      "poderId": "E",
+      "esferaId": "M"
+    },
+    "arquivos": [
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/42443350000105/compras/2026/2/arquivos/1",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/42443350000105/compras/2026/2/arquivos/1",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-03T09:30:00Z",
+        "cnpj": "42443350000105",
+        "anoCompra": 2026,
+        "sequencialCompra": 2,
+        "sequencialDocumento": 1,
+        "titulo": "Edital-045-2026.pdf",
+        "tipoDocumentoNome": "Edital",
+        "tipoDocumentoId": 2,
+        "tipoDocumentoDescricao": "Edital"
+      },
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/42443350000105/compras/2026/2/arquivos/2",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/42443350000105/compras/2026/2/arquivos/2",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-03T09:30:00Z",
+        "cnpj": "42443350000105",
+        "anoCompra": 2026,
+        "sequencialCompra": 2,
+        "sequencialDocumento": 2,
+        "titulo": "Anexo I - Termo de Referencia.pdf",
+        "tipoDocumentoNome": "Termo de Referência",
+        "tipoDocumentoId": 3
+      }
+    ]
+  },
+  {
+    "numeroControlePNCP": "00000000000789-1-000003/2026",
+    "numeroCompra": "112/2026",
+    "anoCompra": 2026,
+    "sequencialCompra": 3,
+    "processo": "2026.789.001",
+    "objetoCompra": "Aquisição de material de expediente e material de limpeza",
+    "valorTotalEstimado": 15000,
+    "dataPublicacaoPncp": "2026-08-01T16:00:00Z",
+    "dataAberturaProposta": "2026-08-08T09:00:00Z",
+    "dataEncerramentoProposta": "2026-08-15T17:00:00Z",
+    "modalidadeNome": "Pregão - Eletrônico",
+    "modoDisputaNome": "Aberto",
+    "situacaoCompraNome": "Divulgada no PNCP",
+    "tipoInstrumentoConvocatorioNome": "Edital",
+    "srp": true,
+    "usuarioNome": "Licitanet",
+    "amparoLegal": {
+      "nome": "Lei 14.133/2021, Art. 28, I"
+    },
+    "unidadeOrgao": {
+      "ufSigla": "MG",
+      "municipioNome": "Belo Horizonte",
+      "nomeUnidade": "Secretaria de Educação"
+    },
+    "orgaoEntidade": {
+      "razaoSocial": "PREFEITURA MUNICIPAL DE BELO HORIZONTE",
+      "cnpj": "18715223000182",
+      "poderId": "E",
+      "esferaId": "M"
+    },
+    "arquivos": [
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/18715223000182/compras/2026/3/arquivos/1",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/18715223000182/compras/2026/3/arquivos/1",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-01T16:00:00Z",
+        "cnpj": "18715223000182",
+        "anoCompra": 2026,
+        "sequencialCompra": 3,
+        "sequencialDocumento": 1,
+        "titulo": "Edital-112-2026.pdf",
+        "tipoDocumentoNome": "Edital",
+        "tipoDocumentoId": 2,
+        "tipoDocumentoDescricao": "Edital"
+      },
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/18715223000182/compras/2026/3/arquivos/2",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/18715223000182/compras/2026/3/arquivos/2",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-01T16:00:00Z",
+        "cnpj": "18715223000182",
+        "anoCompra": 2026,
+        "sequencialCompra": 3,
+        "sequencialDocumento": 2,
+        "titulo": "Anexo I - Termo de Referencia.pdf",
+        "tipoDocumentoNome": "Termo de Referência",
+        "tipoDocumentoId": 3
+      }
+    ]
+  },
+  {
+    "numeroControlePNCP": "00000000000999-1-000004/2026",
+    "numeroCompra": "200/2026",
+    "anoCompra": 2026,
+    "sequencialCompra": 4,
+    "objetoCompra": "Fornecimento de combustível automotivo para frota oficial",
+    "valorTotalEstimado": 500000,
+    "dataPublicacaoPncp": "2026-08-04T08:00:00Z",
+    "dataAberturaProposta": "2026-08-18T10:00:00Z",
+    "dataEncerramentoProposta": "2026-08-28T17:00:00Z",
+    "modalidadeNome": "Pregão - Eletrônico",
+    "modoDisputaNome": "Aberto",
+    "situacaoCompraNome": "Divulgada no PNCP",
+    "srp": false,
+    "unidadeOrgao": {
+      "ufSigla": "BA",
+      "municipioNome": "Salvador",
+      "nomeUnidade": "Secretaria de Transportes"
+    },
+    "orgaoEntidade": {
+      "razaoSocial": "PREFEITURA MUNICIPAL DE SALVADOR",
+      "cnpj": "13901745000100",
+      "poderId": "E",
+      "esferaId": "M"
+    },
+    "arquivos": [
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/13901745000100/compras/2026/4/arquivos/1",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/13901745000100/compras/2026/4/arquivos/1",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-04T08:00:00Z",
+        "cnpj": "13901745000100",
+        "anoCompra": 2026,
+        "sequencialCompra": 4,
+        "sequencialDocumento": 1,
+        "titulo": "Edital-200-2026.pdf",
+        "tipoDocumentoNome": "Edital",
+        "tipoDocumentoId": 2,
+        "tipoDocumentoDescricao": "Edital"
+      },
+      {
+        "uri": "https://pncp.gov.br/pncp-api/v1/orgaos/13901745000100/compras/2026/4/arquivos/2",
+        "url": "https://pncp.gov.br/pncp-api/v1/orgaos/13901745000100/compras/2026/4/arquivos/2",
+        "statusAtivo": true,
+        "dataPublicacaoPncp": "2026-08-04T08:00:00Z",
+        "cnpj": "13901745000100",
+        "anoCompra": 2026,
+        "sequencialCompra": 4,
+        "sequencialDocumento": 2,
+        "titulo": "Anexo I - Termo de Referencia.pdf",
+        "tipoDocumentoNome": "Termo de Referência",
+        "tipoDocumentoId": 3
+      }
+    ]
+  }
+]

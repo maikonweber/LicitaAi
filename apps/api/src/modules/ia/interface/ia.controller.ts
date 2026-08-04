@@ -9,7 +9,7 @@ import { IaService } from '../application/ia.service';
 @ApiTags('IA')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller({ path: 'ai/licitacoes', version: '1' })
+@Controller('ai/licitacoes')
 export class IaController {
   constructor(private readonly ia: IaService) {}
 

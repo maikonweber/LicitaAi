@@ -6,7 +6,7 @@ import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth/store";
 import type { AuthUser } from "@/lib/api/types";
 
-const publicPaths = ["/login", "/register"];
+const publicPaths = ["/", "/login", "/register"];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -14,7 +14,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const setHydrated = useAuthStore((s) => s.setHydrated);
   const isHydrated = useAuthStore((s) => s.isHydrated);
-  const isPublic = publicPaths.some((p) => pathname.startsWith(p));
+  const isPublic = publicPaths.some(
+    (p) => p === pathname || (p !== "/" && pathname.startsWith(p)),
+  );
 
   useEffect(() => {
     let cancelled = false;

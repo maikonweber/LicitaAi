@@ -139,14 +139,20 @@ export class QdrantHybridStore {
   }
 
   async deleteByDocument(tenantId: string, documentId: string): Promise<void> {
-    await this.client.delete(RAG_COLLECTION, {
-      filter: {
-        must: [
-          { key: 'tenant_id', match: { value: tenantId } },
-          { key: 'document_id', match: { value: documentId } },
-        ],
-      },
-    });
+    try {
+      await this.client.delete(RAG_COLLECTION, {
+        filter: {
+          must: [
+            { key: 'tenant_id', match: { value: tenantId } },
+            { key: 'document_id', match: { value: documentId } },
+          ],
+        },
+      });
+    } catch (err) {
+      const msg = (err as Error).message ?? '';
+      if (/404|Not Found|doesn't exist|not found/i.test(msg)) return;
+      throw err;
+    }
   }
 
   private buildFilter(filter: SearchFilter): Record<string, unknown>[] {

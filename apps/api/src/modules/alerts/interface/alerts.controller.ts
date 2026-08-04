@@ -10,7 +10,7 @@ import { AtualizarAlertaDto, CriarAlertaDto } from './dto/alerts.dto';
 @ApiTags('Alertas')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller({ path: 'alerts', version: '1' })
+@Controller('alerts')
 export class AlertsController {
   constructor(private readonly alerts: AlertsService) {}
 

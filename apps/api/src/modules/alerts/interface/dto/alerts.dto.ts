@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsIn, IsObject, IsOptional, IsString } from 'class-validator';
+import { ALERT_CHANNELS } from '../../domain/alert-channels';
 
 export class CriarAlertaDto {
   @ApiProperty()
@@ -10,9 +11,9 @@ export class CriarAlertaDto {
   @IsObject()
   criteria!: Record<string, unknown>;
 
-  @ApiProperty({ example: ['EMAIL'] })
+  @ApiProperty({ example: ['EMAIL', 'DISCORD'] })
   @IsArray()
-  @IsIn(['EMAIL', 'WHATSAPP', 'TELEGRAM', 'PUSH'], { each: true })
+  @IsIn([...ALERT_CHANNELS], { each: true })
   channels!: string[];
 
   @ApiPropertyOptional({ example: 'REALTIME' })
@@ -35,7 +36,7 @@ export class AtualizarAlertaDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsArray()
-  @IsIn(['EMAIL', 'WHATSAPP', 'TELEGRAM', 'PUSH'], { each: true })
+  @IsIn([...ALERT_CHANNELS], { each: true })
   channels?: string[];
 
   @ApiPropertyOptional()

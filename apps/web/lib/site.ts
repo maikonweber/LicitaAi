@@ -1,0 +1,30 @@
+export const siteConfig = {
+  name: "LicitaMais AI",
+  shortName: "LicitaMais",
+  tagline: "O copiloto de inteligência comercial para quem vende ao governo.",
+  description:
+    "LicitaMais AI monitora o PNCP, resume editais com inteligência artificial, dispara alertas personalizados e permite conversar com os documentos das licitações públicas brasileiras.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://licitacao.muttercorp.com.br",
+  locale: "pt_BR",
+  keywords: [
+    "licitamais",
+    "LicitaMais AI",
+    "licitações públicas",
+    "licitação",
+    "PNCP",
+    "Portal Nacional de Contratações Públicas",
+    "inteligência artificial licitações",
+    "resumo de editais",
+    "alertas de licitação",
+    "RAG editais",
+    "chat com edital",
+    "monitoramento de licitações",
+    "oportunidades governo",
+    "Lei 14.133",
+  ],
+  links: {
+    login: "/login",
+    register: "/register",
+    billing: "/register",
+  },
+} as const;

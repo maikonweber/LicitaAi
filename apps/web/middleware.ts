@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/cookies";
 
-const publicPaths = ["/login", "/register"];
+const publicPaths = ["/", "/login", "/register"];
 const protectedPrefixes = [
   "/dashboard",
   "/licitacoes",
@@ -15,12 +15,11 @@ const protectedPrefixes = [
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasSession = request.cookies.has(SESSION_COOKIE);
-  const isPublic = publicPaths.some((path) => pathname.startsWith(path));
+  const isHome = pathname === "/";
+  const isPublic = publicPaths.some(
+    (path) => path === pathname || (path !== "/" && pathname.startsWith(path)),
+  );
   const isProtected = protectedPrefixes.some((path) => pathname.startsWith(path));
-
-  if (pathname === "/") {
-    return NextResponse.redirect(new URL(hasSession ? "/dashboard" : "/login", request.url));
-  }
 
   if (isProtected && !hasSession) {
     const loginUrl = new URL("/login", request.url);
@@ -28,7 +27,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isPublic && hasSession) {
+  if (isPublic && !isHome && hasSession) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -36,5 +35,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp)$).*)"],
 };

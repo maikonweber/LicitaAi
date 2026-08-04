@@ -1,18 +1,22 @@
 import { DataSource } from 'typeorm';
+import { config } from 'dotenv';
 import { PlanOrmEntity } from './entities';
+import { validateEnv, getDatabaseUrl } from '@licitamais/config';
+
+config({ path: '.env' });
 
 const PLANS = [
   {
     id: 'FREE',
     name: 'Free',
     priceCents: 0,
-    limits: { seats: 1, alerts: 1, aiTokens: 10000, storageMb: 50, channels: ['EMAIL'] },
+    limits: { seats: 1, alerts: 1, aiTokens: 10000, storageMb: 50, channels: ['EMAIL', 'DISCORD'] },
   },
   {
     id: 'STARTER',
     name: 'Starter',
     priceCents: 9900,
-    limits: { seats: 3, alerts: 5, aiTokens: 100000, storageMb: 1024, channels: ['EMAIL'] },
+    limits: { seats: 3, alerts: 5, aiTokens: 100000, storageMb: 1024, channels: ['EMAIL', 'DISCORD'] },
   },
   {
     id: 'PRO',
@@ -23,7 +27,7 @@ const PLANS = [
       alerts: 25,
       aiTokens: 500000,
       storageMb: 10240,
-      channels: ['EMAIL', 'WHATSAPP', 'TELEGRAM'],
+      channels: ['EMAIL', 'DISCORD', 'WHATSAPP', 'TELEGRAM'],
     },
   },
   {
@@ -35,7 +39,7 @@ const PLANS = [
       alerts: -1,
       aiTokens: 2000000,
       storageMb: 51200,
-      channels: ['EMAIL', 'WHATSAPP', 'TELEGRAM', 'PUSH'],
+      channels: ['EMAIL', 'DISCORD', 'WHATSAPP', 'TELEGRAM', 'PUSH'],
     },
   },
   {
@@ -47,13 +51,15 @@ const PLANS = [
 ];
 
 async function seed() {
+  const env = validateEnv(process.env as Record<string, unknown>);
+  const url = getDatabaseUrl(env);
+  const useSsl = env.DATABASE_SSL === true || /[?&]sslmode=require/.test(url);
+
   const ds = new DataSource({
     type: 'postgres',
-    host: process.env.DATABASE_HOST ?? 'localhost',
-    port: Number(process.env.DATABASE_PORT ?? 5432),
-    username: process.env.DATABASE_USER ?? 'licita',
-    password: process.env.DATABASE_PASSWORD ?? 'licita',
-    database: process.env.DATABASE_NAME ?? 'licitamais',
+    url,
+    schema: env.DATABASE_SCHEMA || 'public',
+    ssl: useSsl ? { rejectUnauthorized: false } : false,
     entities: [PlanOrmEntity],
     synchronize: true,
   });

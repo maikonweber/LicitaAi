@@ -3,6 +3,9 @@
 :root {
   --background: #fafafa;
   --foreground: #18181b;
+  --landing-bg: #f3f7f5;
+  --landing-ink: #0b1f1a;
+  --landing-muted: #4d635c;
 }
 
 @theme inline {
@@ -15,4 +18,86 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+.landing-root {
+  font-family: var(--font-landing-sans), ui-sans-serif, sans-serif;
+  background-image:
+    radial-gradient(ellipse at top, rgba(16, 185, 129, 0.08), transparent 50%),
+    linear-gradient(180deg, #f7fbf9 0%, var(--landing-bg) 40%, #eef5f1 100%);
+}
+
+.landing-grid {
+  background-image:
+    linear-gradient(rgba(236, 253, 245, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 253, 245, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, black 30%, transparent 90%);
+}
+
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.landing-reveal {
+  animation: landing-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing-reveal-delay-1 {
+  animation-delay: 0.12s;
+}
+
+.landing-reveal-delay-2 {
+  animation-delay: 0.24s;
+}
+
+.landing-reveal-delay-3 {
+  animation-delay: 0.36s;
+}
+
+.landing-float {
+  animation: landing-float 7s ease-in-out infinite;
+}
+
+.landing-cta {
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.landing-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(16, 185, 129, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal,
+  .landing-float,
+  .landing-cta {
+    animation: none;
+    transition: none;
+  }
+
+  .landing-cta:hover {
+    transform: none;
+    box-shadow: none;
+  }
 }

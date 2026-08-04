@@ -16,7 +16,7 @@ import { BuscarLicitacoesDto, BuscaSemanticaDto } from './dto/licitacoes.dto';
 @ApiTags('Licitações')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller({ path: 'licitacoes', version: '1' })
+@Controller('licitacoes')
 export class LicitacoesController {
   constructor(
     private readonly queryBus: QueryBus,
@@ -49,30 +49,32 @@ export class LicitacoesController {
   @Post(':id/favorite')
   @Roles(Role.ANALYST)
   @ApiOperation({ summary: 'Favoritar licitação' })
-  favoritar(
+  async favoritar(
     @CurrentTenant() tenantId: string,
     @CurrentUser() user: { sub: string },
     @Param('id') id: string,
   ) {
-    return this.commandBus.execute(new FavoritarLicitacaoCommand(tenantId, user.sub, id));
+    await this.commandBus.execute(new FavoritarLicitacaoCommand(tenantId, user.sub, id));
+    return { success: true };
   }
 
   @Delete(':id/favorite')
   @Roles(Role.ANALYST)
   @ApiOperation({ summary: 'Desfavoritar licitação' })
-  desfavoritar(
+  async desfavoritar(
     @CurrentTenant() tenantId: string,
     @CurrentUser() user: { sub: string },
     @Param('id') id: string,
   ) {
-    return this.commandBus.execute(new DesfavoritarLicitacaoCommand(tenantId, user.sub, id));
+    await this.commandBus.execute(new DesfavoritarLicitacaoCommand(tenantId, user.sub, id));
+    return { success: true };
   }
 }
 
 @ApiTags('Favoritos')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller({ path: 'favorites', version: '1' })
+@Controller('favorites')
 export class FavoritesController {
   constructor(private readonly queryBus: QueryBus) {}
 

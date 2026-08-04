@@ -20,7 +20,7 @@ import { billingApi } from "@/lib/api";
 import type { BillablePlanId } from "@/lib/api/types";
 import { Role } from "@/lib/auth/rbac";
 import { useCan } from "@/hooks/use-auth";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, formatPlanFeature, formatPlanLimit } from "@/lib/utils";
 
 export default function BillingPage() {
   const canManage = useCan(Role.ADMIN);
@@ -77,19 +77,19 @@ export default function BillingPage() {
             <div className="grid gap-2 text-sm sm:grid-cols-4">
               <div>
                 <p className="text-zinc-500">Assentos</p>
-                <p className="font-medium">{subscription.limits.seats}</p>
+                <p className="font-medium">{formatPlanLimit(subscription.limits.seats)}</p>
               </div>
               <div>
                 <p className="text-zinc-500">Alertas</p>
-                <p className="font-medium">{subscription.limits.alerts}</p>
+                <p className="font-medium">{formatPlanLimit(subscription.limits.alerts)}</p>
               </div>
               <div>
                 <p className="text-zinc-500">Tokens IA</p>
-                <p className="font-medium">{subscription.limits.aiTokens.toLocaleString("pt-BR")}</p>
+                <p className="font-medium">{formatPlanLimit(subscription.limits.aiTokens)}</p>
               </div>
               <div>
                 <p className="text-zinc-500">Storage</p>
-                <p className="font-medium">{subscription.limits.storageMb} MB</p>
+                <p className="font-medium">{formatPlanLimit(subscription.limits.storageMb, "MB")}</p>
               </div>
             </div>
             {canManage && subscription.status === "ACTIVE" && (
@@ -129,15 +129,15 @@ export default function BillingPage() {
                       <ul className="space-y-1 text-sm text-zinc-600">
                         <li className="flex items-center gap-2">
                           <Check className="h-4 w-4 text-emerald-600" />
-                          {plan.limits.seats} assentos
+                          {formatPlanFeature(plan.limits.seats, "assentos")}
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="h-4 w-4 text-emerald-600" />
-                          {plan.limits.alerts} alertas
+                          {formatPlanFeature(plan.limits.alerts, "alertas")}
                         </li>
                         <li className="flex items-center gap-2">
                           <Check className="h-4 w-4 text-emerald-600" />
-                          {plan.limits.aiTokens.toLocaleString("pt-BR")} tokens IA
+                          {formatPlanFeature(plan.limits.aiTokens, "tokens IA")}
                         </li>
                       </ul>
                       {plan.billable && canManage && !isCurrent && (

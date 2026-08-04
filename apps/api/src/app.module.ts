@@ -20,6 +20,8 @@ import { ChatModule } from './modules/chat/chat.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { FiltersModule } from './modules/filters/filters.module';
+import { KeywordsModule } from './modules/keywords/keywords.module';
+import { SyncModule } from './modules/sync/sync.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 
 @Module({
@@ -44,6 +46,8 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     DashboardModule,
     BillingModule,
     FiltersModule,
+    KeywordsModule,
+    SyncModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

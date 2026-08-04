@@ -54,20 +54,58 @@ export interface Licitacao {
   municipio?: string;
   dataPublicacao: string;
   dataAbertura?: string;
-  orgao?: { id: string; nome?: string };
-  unidade?: { id: string; nome?: string };
+  dataEncerramento?: string;
+  orgao?: { id?: string; nome?: string; cnpj?: string; poder?: string; esfera?: string };
+  unidade?: { id?: string; nome?: string; municipio?: string; uf?: string };
   categoria?: { id: string; nome?: string };
+  processo?: string;
+  numeroCompra?: string;
+  anoCompra?: number;
+  modoDisputa?: string;
+  srp?: boolean;
+  amparoLegal?: string;
+  informacaoComplementar?: string;
+  linkSistemaOrigem?: string;
+  linkProcessoEletronico?: string;
+  linkPncp?: string;
+  usuarioNome?: string;
+  tipoInstrumento?: string;
   itens?: Array<{ id: string; descricao?: string; quantidade?: number }>;
-  documentos?: Array<{ id: string; nome?: string; status?: string }>;
+  documentos?: Array<{
+    id: string;
+    nome?: string;
+    status?: string;
+    tipo?: string;
+    url?: string;
+    dataPublicacao?: string;
+    fonte?: "pncp" | "upload";
+    pncpDocId?: string;
+    hasStoredFile?: boolean;
+  }>;
 }
 
 export interface BuscarLicitacoesFilters {
   q?: string;
   uf?: string[];
+  municipio?: string;
+  modalidade?: string;
+  situacao?: string;
   valorMin?: number;
   valorMax?: number;
+  publicadaDe?: string;
+  publicadaAte?: string;
   cursor?: string;
   limit?: number;
+}
+
+export interface TenantKeyword {
+  id: string;
+  tenantId: string;
+  userId: string;
+  keyword: string;
+  uf?: string | null;
+  active: boolean;
+  createdAt: string;
 }
 
 export interface DashboardKpis {
@@ -94,6 +132,11 @@ export interface CriarAlertaInput {
   name: string;
   criteria: Record<string, unknown>;
   channels: string[];
+}
+
+export interface NotificationChannels {
+  discordWebhookUrl: string | null;
+  discordConfigured: boolean;
 }
 
 export interface ResumoIaResult {
@@ -188,6 +231,7 @@ export interface Tenant {
     status: string;
     trialEndsAt?: string;
   };
+  notificationChannels?: NotificationChannels;
 }
 
 export interface TenantMember {

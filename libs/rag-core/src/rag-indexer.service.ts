@@ -38,6 +38,7 @@ export class RagIndexerService {
     await this.documentos.update(doc.id, { status: 'PROCESSING' });
 
     try {
+      await this.qdrant.ensureCollection();
       await this.chunks.delete({ documentoId: doc.id, tenantId: input.tenantId });
       await this.qdrant.deleteByDocument(input.tenantId, doc.id);
 
@@ -48,7 +49,6 @@ export class RagIndexerService {
       }
 
       const embeddings = await this.llm.embed({ input: textChunks.map((c) => c.content) });
-      await this.qdrant.ensureCollection();
 
       const chunkEntities: DocChunkOrmEntity[] = [];
       const points = textChunks.map((chunk, i) => {

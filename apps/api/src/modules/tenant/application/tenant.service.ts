@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as crypto from 'crypto';
@@ -10,6 +10,7 @@ import {
 } from '@licitamais/database';
 import { NotFoundError } from '@licitamais/shared-kernel';
 import { QuotaService } from '../../billing/application/quota.service';
+import { isDiscordWebhookUrl } from '../../alerts/domain/alert-channels';
 
 @Injectable()
 export class TenantService {
@@ -30,7 +31,52 @@ export class TenantService {
       order: { createdAt: 'DESC' },
     });
 
-    return { ...tenant, subscription };
+    const settings = (tenant.settings ?? {}) as Record<string, unknown>;
+    const discordWebhookUrl =
+      typeof settings.discordWebhookUrl === 'string' ? settings.discordWebhookUrl : null;
+
+    return {
+      ...tenant,
+      subscription,
+      notificationChannels: {
+        discordWebhookUrl,
+        discordConfigured: Boolean(discordWebhookUrl),
+      },
+    };
+  }
+
+  async updateNotificationSettings(
+    tenantId: string,
+    input: { discordWebhookUrl?: string | null },
+  ) {
+    const tenant = await this.tenants.findOne({ where: { id: tenantId } });
+    if (!tenant) throw new NotFoundError('Tenant', tenantId);
+
+    const settings = { ...(tenant.settings ?? {}) } as Record<string, unknown>;
+
+    if (input.discordWebhookUrl !== undefined) {
+      const raw = input.discordWebhookUrl?.trim() ?? '';
+      if (!raw) {
+        delete settings.discordWebhookUrl;
+      } else if (!isDiscordWebhookUrl(raw)) {
+        throw new BadRequestException(
+          'URL de webhook Discord inválida. Use o formato https://discord.com/api/webhooks/...',
+        );
+      } else {
+        settings.discordWebhookUrl = raw;
+      }
+    }
+
+    tenant.settings = settings;
+    await this.tenants.save(tenant);
+
+    const discordWebhookUrl =
+      typeof settings.discordWebhookUrl === 'string' ? settings.discordWebhookUrl : null;
+
+    return {
+      discordWebhookUrl,
+      discordConfigured: Boolean(discordWebhookUrl),
+    };
   }
 
   async listMembers(tenantId: string) {

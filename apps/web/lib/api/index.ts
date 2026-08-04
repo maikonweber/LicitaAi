@@ -1,4 +1,4 @@
-import { apiRequest } from "./client";
+import { apiDownload, apiRequest } from "./client";
 import type {
   AlertRule,
   AuthResponse,
@@ -14,12 +14,14 @@ import type {
   Invoice,
   Licitacao,
   LoginInput,
+  NotificationChannels,
   PaginatedResult,
   Plan,
   RegisterInput,
   ResumoIaResult,
   Subscription,
   Tenant,
+  TenantKeyword,
   TenantMember,
 } from "./types";
 
@@ -53,8 +55,13 @@ export const licitacoesApi = {
     const params = new URLSearchParams();
     if (filters.q) params.set("q", filters.q);
     if (filters.uf?.length) filters.uf.forEach((uf) => params.append("uf", uf));
+    if (filters.municipio) params.set("municipio", filters.municipio);
+    if (filters.modalidade) params.set("modalidade", filters.modalidade);
+    if (filters.situacao) params.set("situacao", filters.situacao);
     if (filters.valorMin != null) params.set("valorMin", String(filters.valorMin));
     if (filters.valorMax != null) params.set("valorMax", String(filters.valorMax));
+    if (filters.publicadaDe) params.set("publicadaDe", filters.publicadaDe);
+    if (filters.publicadaAte) params.set("publicadaAte", filters.publicadaAte);
     if (filters.cursor) params.set("cursor", filters.cursor);
     if (filters.limit) params.set("limit", String(filters.limit));
     const qs = params.toString();
@@ -91,7 +98,31 @@ export const documentsApi = {
       body: form,
     });
   },
+  indexUrl: (input: {
+    url: string;
+    nome: string;
+    licitacaoId?: string;
+    pncpDocId?: string;
+  }) =>
+    apiRequest<{ documentId: string; status: string; mode?: string }>("/documents/index-url", {
+      method: "POST",
+      body: input,
+    }),
+  indexPncp: (input: {
+    licitacaoId: string;
+    documentos: Array<{ nome: string; url: string; pncpDocId?: string; tipo?: string }>;
+  }) =>
+    apiRequest<{ indexed: number; results: Array<{ documentId: string; status: string }> }>(
+      "/documents/index-pncp",
+      { method: "POST", body: input },
+    ),
   getStatus: (id: string) => apiRequest<DocumentStatus>(`/documents/${id}/status`),
+  download: (id: string) => apiDownload(`/documents/${id}/download`),
+  downloadRemote: (url: string, nome?: string) => {
+    const params = new URLSearchParams({ url });
+    if (nome) params.set("nome", nome);
+    return apiDownload(`/documents/remote-download?${params}`);
+  },
 };
 
 export const chatApi = {
@@ -126,6 +157,25 @@ export const tenantApi = {
       method: "POST",
       body: { email, role },
     }),
+  updateNotificationChannels: (input: { discordWebhookUrl?: string | null }) =>
+    apiRequest<NotificationChannels>("/tenants/me/notification-channels", {
+      method: "PATCH",
+      body: input,
+    }),
+};
+
+export const keywordsApi = {
+  list: () => apiRequest<TenantKeyword[]>("/keywords"),
+  create: (input: { keyword: string; uf?: string }) =>
+    apiRequest<TenantKeyword>("/keywords", { method: "POST", body: input }),
+  update: (id: string, input: Partial<{ keyword: string; uf: string | null; active: boolean }>) =>
+    apiRequest<TenantKeyword>(`/keywords/${id}`, { method: "PATCH", body: input }),
+  remove: (id: string) => apiRequest<{ success: boolean }>(`/keywords/${id}`, { method: "DELETE" }),
+};
+
+export const syncApi = {
+  enqueueLicitacoes: () =>
+    apiRequest<{ queued: boolean; jobId: string }>("/admin/sync/licitacoes", { method: "POST" }),
 };
 
 export type { AuthResponse };

@@ -1,8 +1,10 @@
 # LicitaMais AI — Documentação Técnica
 
-> Plataforma SaaS B2B de Inteligência Artificial para monitoramento, análise e automação de oportunidades em licitações públicas brasileiras, com dados do **Portal Nacional de Contratações Públicas (PNCP)**.
+> **Release atual: [v1.0.0](../CHANGELOG.md)** — Plataforma SaaS B2B de Inteligência Artificial para monitoramento, análise e automação de oportunidades em licitações públicas brasileiras, com dados do **Portal Nacional de Contratações Públicas (PNCP)**.
 
 Esta documentação é a **base de implementação** para uma equipe de engenharia sênior. Foi escrita seguindo DDD, Clean Architecture, SOLID, CQRS e padrão C4 para diagramas.
+
+O histórico de mudanças de produto/código está em [`CHANGELOG.md`](../CHANGELOG.md).
 
 ---
 
@@ -38,6 +40,9 @@ Esta documentação é a **base de implementação** para uma equipe de engenhar
 | 09 | [API REST](./09-api-rest.md) | Endpoints, DTOs, casos de uso, responses, Swagger |
 | 10 | [Banco Vetorial & IA](./10-banco-vetorial-ia.md) | Qdrant (collections, hybrid search) + OpenRouter |
 | 11 | [Infraestrutura](./11-infra-docker.md) | Docker Compose (dev), Dockerfile, Kubernetes, Blue/Green |
+| 12 | [Rebuild & ops locais](./12-rebuild-ops.md) | Script `ops/rebuild.sh`, portas, health, checklist |
+| — | [Spec: rebuild](./specs/rebuild.md) | Contrato CLI e critérios de aceite do rebuild |
+| — | [Spec: sync keywords PNCP](./specs/pncp-keywords-sync.md) | Keywords → worker PNCP → Qdrant/RAG |
 
 ---
 

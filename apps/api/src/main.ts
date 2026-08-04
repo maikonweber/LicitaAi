@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
@@ -21,10 +21,10 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // Prefix only (e.g. /v1/auth) — URI versioning was stacking another /v1
   app.setGlobalPrefix(config.get('API_PREFIX'), {
     exclude: ['health/(.*)'],
   });
-  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
   app.useGlobalPipes(
     new ValidationPipe({

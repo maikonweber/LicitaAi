@@ -1,10 +1,9 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { AppConfigModule } from '@licitamais/config';
+import { AppConfigModule, Env, parseRedisConnection } from '@licitamais/config';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
-import { Env } from '@licitamais/config';
 import {
   QUEUE_SYNC_LICITACOES,
   QUEUE_SYNC_DOCUMENTOS,
@@ -17,13 +16,25 @@ import {
     AppConfigModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        connection: {
-          host: config.get('REDIS_HOST'),
-          port: config.get('REDIS_PORT'),
-          password: config.get('REDIS_PASSWORD') || undefined,
-        },
-      }),
+      useFactory: (config: ConfigService<Env, true>) => {
+        const redis = parseRedisConnection({
+          REDIS_URL: config.get('REDIS_URL'),
+          REDIS_HOST: config.get('REDIS_HOST'),
+          REDIS_PORT: config.get('REDIS_PORT'),
+          REDIS_PASSWORD: config.get('REDIS_PASSWORD'),
+        } as Env);
+        return {
+          prefix: config.get('BULLMQ_PREFIX') || 'licitamais',
+          connection: redis.url
+            ? { url: redis.url, maxRetriesPerRequest: null }
+            : {
+                host: redis.host,
+                port: redis.port,
+                password: redis.password,
+                maxRetriesPerRequest: null,
+              },
+        };
+      },
     }),
     BullModule.registerQueue(
       { name: QUEUE_SYNC_LICITACOES },

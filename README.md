@@ -1,6 +1,6 @@
 # LicitaMais AI
 
-Plataforma SaaS B2B de Inteligência Artificial para monitoramento e análise de licitações públicas brasileiras (PNCP).
+**Versão:** [1.0.0](./CHANGELOG.md) · Plataforma SaaS B2B de Inteligência Artificial para monitoramento e análise de licitações públicas brasileiras (PNCP).
 
 ## Stack
 
@@ -55,6 +55,15 @@ cp .env.example .env
 npm install
 npm run build
 ```
+
+Rebuild + restart local (API `:3050` + Web `:3001`):
+
+```bash
+./ops/rebuild.sh          # ou: npm run rebuild
+./ops/rebuild.sh status
+```
+
+Ver [docs/12-rebuild-ops.md](./docs/12-rebuild-ops.md) e [docs/specs/rebuild.md](./docs/specs/rebuild.md).
 
 ### 4. Seed (planos)
 

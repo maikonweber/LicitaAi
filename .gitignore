@@ -16,6 +16,9 @@ logs/
 *.log
 npm-debug.log*
 
+# local ops runtime (pids / logs from ops/rebuild.sh)
+ops/.run/
+
 # IDE
 .idea/
 .vscode/*

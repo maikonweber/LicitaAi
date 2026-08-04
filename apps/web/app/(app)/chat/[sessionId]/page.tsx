@@ -57,9 +57,13 @@ export default function ChatSessionPage() {
               </div>
             )}
             {!isLoading && !messages?.length && (
-              <p className="py-8 text-center text-sm text-zinc-500">
-                Faça uma pergunta sobre os documentos indexados.
-              </p>
+              <div className="space-y-2 py-8 text-center text-sm text-zinc-500">
+                <p>Faça uma pergunta sobre os documentos indexados.</p>
+                <p className="text-xs">
+                  Se ainda não indexou, abra a licitação → aba Documentos →{" "}
+                  <span className="font-medium text-zinc-700">Indexar no RAG</span>.
+                </p>
+              </div>
             )}
             {messages?.map((msg) => (
               <div

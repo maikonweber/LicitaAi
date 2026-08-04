@@ -11,7 +11,7 @@ import { AskDto, CreateSessionDto } from './dto/chat.dto';
 @ApiTags('Chat IA')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller({ path: 'chat', version: '1' })
+@Controller('chat')
 export class ChatController {
   constructor(private readonly chat: ChatService) {}
 

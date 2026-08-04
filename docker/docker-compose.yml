@@ -1,11 +1,5 @@
 x-app-env: &app-env
   NODE_ENV: development
-  DATABASE_HOST: postgres
-  DATABASE_PORT: 5432
-  DATABASE_USER: licita
-  DATABASE_PASSWORD: licita
-  DATABASE_NAME: licitamais
-  DATABASE_SSL: "false"
   REDIS_HOST: redis
   REDIS_PORT: 6379
   QDRANT_URL: http://qdrant:6333
@@ -19,15 +13,19 @@ x-app-env: &app-env
   SMTP_FROM: noreply@licitamais.ai
   APP_URL: http://localhost:3001
   CORS_ORIGINS: http://localhost:3001
+  BULLMQ_PREFIX: licitamais
+  TYPEORM_SYNC: "false"
+  NEST_WORKER_ROLES: "*"
 
 services:
   postgres:
+    profiles: ["local-db"]
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: licitamais
       POSTGRES_USER: licita
       POSTGRES_PASSWORD: licita
-    ports: ["5432:5432"]
+    ports: ["5435:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U licita"]
@@ -37,8 +35,8 @@ services:
 
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    ports: ["6379:6379"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["6381:6379"]
     volumes: ["redisdata:/data"]
 
   qdrant:
@@ -69,18 +67,15 @@ services:
     environment:
       <<: *app-env
       PORT: 3000
+      NEST_WORKER_ROLES: none
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_started
       qdrant:
         condition: service_started
       minio:
         condition: service_started
-      mailhog:
-        condition: service_started
-    ports: ["3000:3000"]
+    ports: ["3040:3000"]
 
   worker:
     profiles: ["app"]
@@ -91,14 +86,97 @@ services:
     env_file: [../.env]
     environment:
       <<: *app-env
+      NEST_WORKER_ROLES: "*"
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_started
       qdrant:
         condition: service_started
       minio:
+        condition: service_started
+
+  worker-sync:
+    profiles: ["workers"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    env_file: [../.env]
+    environment:
+      <<: *app-env
+      NEST_WORKER_ROLES: sync
+    depends_on:
+      redis:
+        condition: service_started
+
+  worker-docs:
+    profiles: ["workers"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    env_file: [../.env]
+    environment:
+      <<: *app-env
+      NEST_WORKER_ROLES: docs
+    depends_on:
+      redis:
+        condition: service_started
+
+  worker-ia:
+    profiles: ["workers"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    env_file: [../.env]
+    environment:
+      <<: *app-env
+      NEST_WORKER_ROLES: ia
+    depends_on:
+      redis:
+        condition: service_started
+
+  worker-rag:
+    profiles: ["workers"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    env_file: [../.env]
+    environment:
+      <<: *app-env
+      NEST_WORKER_ROLES: rag
+    depends_on:
+      redis:
+        condition: service_started
+
+  worker-alerts:
+    profiles: ["workers"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    env_file: [../.env]
+    environment:
+      <<: *app-env
+      NEST_WORKER_ROLES: alerts
+    depends_on:
+      redis:
+        condition: service_started
+
+  worker-outbox:
+    profiles: ["workers"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    env_file: [../.env]
+    environment:
+      <<: *app-env
+      NEST_WORKER_ROLES: outbox
+    depends_on:
+      redis:
         condition: service_started
 
   scheduler:
@@ -121,10 +199,12 @@ services:
       dockerfile: docker/Dockerfile
       target: web
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:3000/v1
+        NEXT_PUBLIC_API_URL: http://localhost:3040/v1
+        NEXT_PUBLIC_SITE_URL: https://licitacao.muttercorp.com.br
     environment:
       API_URL: http://api:3000/v1
-      NEXT_PUBLIC_API_URL: http://localhost:3000/v1
+      NEXT_PUBLIC_API_URL: http://localhost:3040/v1
+      NEXT_PUBLIC_SITE_URL: https://licitacao.muttercorp.com.br
       PORT: 3001
       HOSTNAME: 0.0.0.0
     depends_on:

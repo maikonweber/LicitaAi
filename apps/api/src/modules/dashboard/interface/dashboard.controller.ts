@@ -9,7 +9,7 @@ import { DashboardService } from '../application/dashboard.service';
 @ApiTags('Dashboard')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller({ path: 'dashboard', version: '1' })
+@Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 

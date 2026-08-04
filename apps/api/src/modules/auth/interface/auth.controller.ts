@@ -32,7 +32,7 @@ import { LoginCommand } from '../application/commands/login.handler';
 import { AuthService } from '../application/auth.service';
 
 @ApiTags('Auth')
-@Controller({ path: 'auth', version: '1' })
+@Controller('auth')
 export class AuthController {
   constructor(
     private readonly commandBus: CommandBus,
