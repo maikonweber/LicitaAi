@@ -97,10 +97,16 @@ export function HomePage() {
             <h1 className="landing-reveal font-[family-name:var(--font-landing-display)] text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
               {siteConfig.name}
             </h1>
-            <p className="landing-reveal landing-reveal-delay-1 mt-6 max-w-xl font-[family-name:var(--font-landing-display)] text-2xl font-medium leading-snug tracking-tight text-emerald-50 sm:text-3xl">
+            <p
+              data-speakable
+              className="landing-reveal landing-reveal-delay-1 mt-6 max-w-xl font-[family-name:var(--font-landing-display)] text-2xl font-medium leading-snug tracking-tight text-emerald-50 sm:text-3xl"
+            >
               {siteConfig.tagline}
             </p>
-            <p className="landing-reveal landing-reveal-delay-2 mt-4 max-w-lg text-base leading-relaxed text-emerald-100/75 sm:text-lg">
+            <p
+              data-speakable
+              className="landing-reveal landing-reveal-delay-2 mt-4 max-w-lg text-base leading-relaxed text-emerald-100/75 sm:text-lg"
+            >
               Encontre as licitações certas, entenda o edital em minutos e aja antes do prazo.
             </p>
             <div className="landing-reveal landing-reveal-delay-3 mt-8 flex flex-wrap items-center gap-3">

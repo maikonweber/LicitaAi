@@ -1,27 +1,28 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
     {
-      url: siteConfig.url,
+      url: absoluteUrl("/"),
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
+      images: [absoluteUrl(siteConfig.ogImage.url)],
     },
     {
-      url: `${siteConfig.url}/login`,
+      url: absoluteUrl("/register"),
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.6,
+      priority: 0.9,
     },
     {
-      url: `${siteConfig.url}/register`,
+      url: absoluteUrl("/login"),
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.5,
     },
   ];
 }

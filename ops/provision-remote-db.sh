@@ -1,8 +1,18 @@
 #!/usr/bin/env bash
-# Provision LicitaAi Postgres on the central VPS (169.58.32.162).
+# Provision LicitaAi Postgres on a remote/admin instance.
 #
-# Preferred: ADMIN_* with CREATEDB → role `licita` + database `licitamais`.
-# Fallback: schema `licitamais` inside ADMIN database (when CREATEDB denied).
+# Required env (or set in .env — never commit secrets):
+#   ADMIN_DATABASE_HOST
+#   ADMIN_DATABASE_PORT   (default 5432)
+#   ADMIN_DATABASE_USER
+#   ADMIN_DATABASE_PASSWORD
+#   ADMIN_DATABASE_NAME
+#   DATABASE_USER         (default licita)
+#   DATABASE_PASSWORD     (required in database mode)
+#   DATABASE_NAME         (default licitamais)
+#
+# Preferred: ADMIN_* with CREATEDB → dedicated role + database.
+# Fallback: schema isolation inside the admin database (when CREATEDB denied).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,11 +25,11 @@ if [[ -f .env ]]; then
   set +a
 fi
 
-ADMIN_HOST="${ADMIN_DATABASE_HOST:-169.58.32.162}"
+ADMIN_HOST="${ADMIN_DATABASE_HOST:?Set ADMIN_DATABASE_HOST}"
 ADMIN_PORT="${ADMIN_DATABASE_PORT:-5432}"
-ADMIN_USER="${ADMIN_DATABASE_USER:-mutterclips}"
+ADMIN_USER="${ADMIN_DATABASE_USER:?Set ADMIN_DATABASE_USER}"
 ADMIN_PASSWORD="${ADMIN_DATABASE_PASSWORD:?Set ADMIN_DATABASE_PASSWORD}"
-ADMIN_DB="${ADMIN_DATABASE_NAME:-mutterclips}"
+ADMIN_DB="${ADMIN_DATABASE_NAME:?Set ADMIN_DATABASE_NAME}"
 
 LICITA_USER="${DATABASE_USER:-licita}"
 LICITA_PASSWORD="${DATABASE_PASSWORD:-}"
@@ -95,27 +105,13 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA ${LICITA_DB} GRANT ALL ON TABLES TO ${ADMIN_U
 ALTER DEFAULT PRIVILEGES IN SCHEMA ${LICITA_DB} GRANT ALL ON SEQUENCES TO ${ADMIN_USER};
 SQL
   psql_admin -c "SELECT current_user, current_database(), '${LICITA_DB}' AS schema;"
-  # Patch .env toward schema mode (admin credentials + schema)
-  if [[ -f .env ]]; then
-    python3 - <<'PY'
-from pathlib import Path
-import os
-env_path = Path('.env')
-text = env_path.read_text()
-replacements = {
-    'DATABASE_HOST': os.environ.get('ADMIN_HOST') or os.environ.get('ADMIN_DATABASE_HOST', '169.58.32.162'),
-    'DATABASE_PORT': os.environ.get('ADMIN_PORT') or '5432',
-    'DATABASE_USER': os.environ['ADMIN_USER'] if False else None,
-}
-PY
-  fi
   echo "MODE=schema"
   echo "DATABASE_HOST=${ADMIN_HOST}"
   echo "DATABASE_PORT=${ADMIN_PORT}"
   echo "DATABASE_USER=${ADMIN_USER}"
   echo "DATABASE_NAME=${ADMIN_DB}"
   echo "DATABASE_SCHEMA=${LICITA_DB}"
-  echo "DATABASE_PASSWORD=<admin password>"
+  echo "DATABASE_PASSWORD=<use ADMIN_DATABASE_PASSWORD>"
 fi
 
 echo "==> Done"

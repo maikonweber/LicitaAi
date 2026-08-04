@@ -1,26 +1,37 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/components/landing/home-page";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, defaultOgImages, siteConfig } from "@/lib/site";
+
+const title = `${siteConfig.name} — Inteligência para licitações públicas`;
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${siteConfig.name} — Inteligência para licitações públicas`,
+    absolute: title,
   },
   description: siteConfig.description,
   keywords: [...siteConfig.keywords],
   alternates: {
     canonical: "/",
+    languages: {
+      "pt-BR": "/",
+      "x-default": "/",
+    },
   },
   openGraph: {
-    title: `${siteConfig.name} — Inteligência para licitações públicas`,
+    title,
     description: siteConfig.description,
-    url: "/",
+    url: absoluteUrl("/"),
     type: "website",
+    locale: siteConfig.locale,
+    siteName: siteConfig.name,
+    countryName: "Brazil",
+    images: defaultOgImages,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Inteligência para licitações públicas`,
+    title,
     description: siteConfig.description,
+    images: [absoluteUrl(siteConfig.ogImage.url)],
   },
 };
 
