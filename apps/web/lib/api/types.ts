@@ -14,6 +14,27 @@ export interface AuthResponse {
   user: AuthUser;
 }
 
+export interface ApiKeyListItem {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  scopes: string[];
+  lastUsedAt?: string | null;
+  expiresAt?: string | null;
+  createdAt: string;
+}
+
+export interface ApiKeyCreated {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  token: string;
+  authorization: string;
+  mcpUrl: string;
+  expiresAt?: string | null;
+  createdAt: string;
+}
+
 export interface LoginInput {
   email: string;
   password: string;

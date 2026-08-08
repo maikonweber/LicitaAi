@@ -23,6 +23,7 @@ import { ChatMessageOrmEntity } from './chat-message.orm-entity';
 import { AiUsageOrmEntity } from './ai-usage.orm-entity';
 import { InvoiceOrmEntity } from './invoice.orm-entity';
 import { WebhookEventOrmEntity } from './webhook-event.orm-entity';
+import { ApiKeyOrmEntity } from './api-key.orm-entity';
 
 export const entities = [
   TenantOrmEntity,
@@ -50,6 +51,7 @@ export const entities = [
   AiUsageOrmEntity,
   InvoiceOrmEntity,
   WebhookEventOrmEntity,
+  ApiKeyOrmEntity,
 ];
 
 export * from './tenant.orm-entity';
@@ -77,3 +79,4 @@ export * from './chat-message.orm-entity';
 export * from './ai-usage.orm-entity';
 export * from './invoice.orm-entity';
 export * from './webhook-event.orm-entity';
+export * from './api-key.orm-entity';

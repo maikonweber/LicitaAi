@@ -41,6 +41,7 @@ O histórico de mudanças de produto/código está em [`CHANGELOG.md`](../CHANGE
 | 10 | [Banco Vetorial & IA](./10-banco-vetorial-ia.md) | Qdrant (collections, hybrid search) + OpenRouter |
 | 11 | [Infraestrutura](./11-infra-docker.md) | Docker Compose (dev), Dockerfile, Kubernetes, Blue/Green |
 | 12 | [Rebuild & ops locais](./12-rebuild-ops.md) | Script `ops/rebuild.sh`, portas, health, checklist |
+| 13 | [MCP-WEB](./13-mcp-web.md) | Servidor MCP no Next.js (`/api/mcp`), auth e tools |
 | — | [Spec: rebuild](./specs/rebuild.md) | Contrato CLI e critérios de aceite do rebuild |
 | — | [Spec: sync keywords PNCP](./specs/pncp-keywords-sync.md) | Keywords → worker PNCP → Qdrant/RAG |
 

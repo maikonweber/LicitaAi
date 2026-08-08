@@ -1,8 +1,8 @@
 {
   "name": "licitamais-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Plataforma SaaS de IA para licitações públicas brasileiras (PNCP)",
+  "description": "Plataforma SaaS de IA para licita\u00e7\u00f5es p\u00fablicas brasileiras (PNCP)",
   "license": "UNLICENSED",
   "workspaces": [
     "apps/*"

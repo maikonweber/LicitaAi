@@ -35,6 +35,10 @@ const capabilities = [
     title: "Chat com o edital",
     body: "RAG sobre os PDFs: pergunte habilitação, garantias e critérios de julgamento.",
   },
+  {
+    title: "MCP para agentes",
+    body: "Exponha busca, alertas e documentos ao Cursor/Claude com Authorization gerada na conta.",
+  },
 ];
 
 const plans = [
@@ -173,6 +177,71 @@ export function HomePage() {
           </div>
         </section>
 
+        <section id="mcp" className="scroll-mt-8 px-5 py-20 sm:px-8 sm:py-28">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="max-w-2xl font-[family-name:var(--font-landing-display)] text-3xl font-semibold tracking-tight sm:text-4xl">
+              MCP — LicitaMais no seu agente de IA
+            </h2>
+            <p className="mt-3 max-w-xl text-base text-[var(--landing-muted)] sm:text-lg">
+              Conecte Cursor ou Claude ao PNCP da sua conta: busque editais, leia documentos e
+              dispare alertas via Model Context Protocol.
+            </p>
+            <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+              <ol className="space-y-6">
+                <li>
+                  <p className="font-[family-name:var(--font-landing-display)] text-lg font-semibold">
+                    1. Gere a Authorization
+                  </p>
+                  <p className="mt-1 text-[var(--landing-muted)] leading-relaxed">
+                    Em Configurações, clique em <strong className="font-medium text-[var(--landing-ink)]">Gerar Authorization</strong> e
+                    copie o valor <code className="text-sm">Bearer lm_…</code>.
+                  </p>
+                </li>
+                <li>
+                  <p className="font-[family-name:var(--font-landing-display)] text-lg font-semibold">
+                    2. Aponte o cliente MCP
+                  </p>
+                  <p className="mt-1 text-[var(--landing-muted)] leading-relaxed">
+                    Use o endpoint{" "}
+                    <code className="break-all text-sm">{siteConfig.url}/api/mcp</code> com o header
+                    Authorization gerado.
+                  </p>
+                </li>
+                <li>
+                  <p className="font-[family-name:var(--font-landing-display)] text-lg font-semibold">
+                    3. Pergunte ao agente
+                  </p>
+                  <p className="mt-1 text-[var(--landing-muted)] leading-relaxed">
+                    Tools prontas: buscar licitações, detalhe do edital, alertas, keywords, RAG e
+                    resumo com IA.
+                  </p>
+                </li>
+              </ol>
+              <div className="rounded-2xl bg-emerald-950 px-5 py-5 text-emerald-50 sm:px-6">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300/90">
+                  Cursor · mcp.json
+                </p>
+                <pre className="mt-3 overflow-x-auto text-xs leading-relaxed text-emerald-100/90">{`{
+  "mcpServers": {
+    "licitamais": {
+      "url": "${siteConfig.url}/api/mcp",
+      "headers": {
+        "Authorization": "Bearer lm_…"
+      }
+    }
+  }
+}`}</pre>
+                <Link
+                  href={siteConfig.links.register}
+                  className="mt-5 inline-flex h-10 items-center rounded-md bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300"
+                >
+                  Criar conta e gerar token
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="planos" className="scroll-mt-8 px-5 py-20 sm:px-8 sm:py-28">
           <div className="mx-auto max-w-6xl">
             <h2 className="font-[family-name:var(--font-landing-display)] text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -258,6 +327,9 @@ export function HomePage() {
             </Link>
             <Link href="#planos" className="hover:text-[var(--landing-ink)]">
               Planos
+            </Link>
+            <Link href="#mcp" className="hover:text-[var(--landing-ink)]">
+              MCP
             </Link>
             <a
               href="https://muttercorp.com.br"

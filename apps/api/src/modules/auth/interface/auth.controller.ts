@@ -1,15 +1,19 @@
 import {
   Body,
   Controller,
+  Delete,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Public, CurrentUser } from '../../../common/decorators/auth.decorators';
+import { Public, CurrentUser, JwtPayload } from '../../../common/decorators/auth.decorators';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import {
   RegisterDto,
@@ -26,6 +30,9 @@ import {
   MfaDisableDto,
   MfaRequiredDto,
   MfaSetupDto,
+  CreateApiKeyDto,
+  ApiKeyCreatedDto,
+  ApiKeyListItemDto,
 } from './dto/auth.dto';
 import { RegisterCommand } from '../application/commands/register.handler';
 import { LoginCommand } from '../application/commands/login.handler';
@@ -144,5 +151,36 @@ export class AuthController {
   @ApiOperation({ summary: 'Desativar MFA' })
   disableMfa(@CurrentUser() user: { sub: string }, @Body() dto: MfaDisableDto) {
     return this.auth.disableMfa(user.sub, dto.code, dto.password);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('api-keys')
+  @ApiOperation({ summary: 'Listar API keys (Authorization MCP) do usuário' })
+  listApiKeys(@CurrentUser() user: JwtPayload): Promise<ApiKeyListItemDto[]> {
+    return this.auth.listApiKeys(user);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('api-keys')
+  @ApiOperation({ summary: 'Gerar Authorization MCP (token exibido uma vez)' })
+  createApiKey(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CreateApiKeyDto,
+  ): Promise<ApiKeyCreatedDto> {
+    return this.auth.createApiKey(user, dto);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Delete('api-keys/:id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Revogar API key' })
+  revokeApiKey(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.auth.revokeApiKey(user, id);
   }
 }

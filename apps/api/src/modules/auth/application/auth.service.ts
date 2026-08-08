@@ -6,11 +6,12 @@ import {
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { randomUUID } from 'crypto';
+import { Repository, IsNull } from 'typeorm';
+import { createHash, randomBytes, randomUUID } from 'crypto';
 import * as argon2 from 'argon2';
 import { generateSecret, generateURI, verify } from 'otplib';
 import {
+  ApiKeyOrmEntity,
   MembershipOrmEntity,
   SubscriptionOrmEntity,
   TenantOrmEntity,
@@ -21,6 +22,8 @@ import { JwtPayload } from '../../../common/decorators/auth.decorators';
 import { RefreshTokenStore } from '../infrastructure/refresh-token.store';
 import { AuthTokenStore } from '../infrastructure/auth-token.store';
 import { MailService } from '../infrastructure/mail.service';
+
+const API_KEY_MAX_ACTIVE = 5;
 
 export interface AuthTokens {
   accessToken: string;
@@ -35,6 +38,27 @@ export interface MfaRequiredResponse {
 
 export type LoginResult = AuthTokens | MfaRequiredResponse;
 
+export interface ApiKeyCreated {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  token: string;
+  authorization: string;
+  mcpUrl: string;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface ApiKeyListItem {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  scopes: string[];
+  lastUsedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
 interface RefreshJwtPayload extends JwtPayload {
   type: 'refresh';
   jti: string;
@@ -48,6 +72,7 @@ export class AuthService {
     @InjectRepository(TenantOrmEntity) private readonly tenants: Repository<TenantOrmEntity>,
     @InjectRepository(MembershipOrmEntity) private readonly memberships: Repository<MembershipOrmEntity>,
     @InjectRepository(SubscriptionOrmEntity) private readonly subscriptions: Repository<SubscriptionOrmEntity>,
+    @InjectRepository(ApiKeyOrmEntity) private readonly apiKeys: Repository<ApiKeyOrmEntity>,
     private readonly jwt: JwtService,
     private readonly refreshStore: RefreshTokenStore,
     private readonly authTokens: AuthTokenStore,
@@ -280,6 +305,123 @@ export class AuthService {
 
   async validatePayload(payload: JwtPayload): Promise<JwtPayload> {
     return payload;
+  }
+
+  async createApiKey(
+    user: JwtPayload,
+    input: { name?: string; expiresInDays?: number },
+  ): Promise<ApiKeyCreated> {
+    const activeCount = await this.apiKeys.count({
+      where: { userId: user.sub, tenantId: user.tenantId, revokedAt: IsNull() },
+    });
+    if (activeCount >= API_KEY_MAX_ACTIVE) {
+      throw new BadRequestException(
+        `Limite de ${API_KEY_MAX_ACTIVE} chaves ativas por usuário. Revogue uma antes de criar outra.`,
+      );
+    }
+
+    const keyPrefix = randomBytes(4).toString('hex');
+    const secret = randomBytes(32).toString('base64url');
+    const token = `lm_${keyPrefix}_${secret}`;
+    const keyHash = createHash('sha256').update(token).digest('hex');
+
+    const expiresInDays = input.expiresInDays ?? 365;
+    const expiresAt =
+      expiresInDays > 0
+        ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000)
+        : null;
+
+    const row = this.apiKeys.create({
+      tenantId: user.tenantId,
+      userId: user.sub,
+      name: (input.name?.trim() || 'MCP Authorization').slice(0, 80),
+      keyPrefix,
+      keyHash,
+      scopes: ['mcp'],
+      expiresAt,
+    });
+    await this.apiKeys.save(row);
+
+    const mcpUrl = this.resolveMcpUrl();
+    return {
+      id: row.id,
+      name: row.name,
+      keyPrefix: row.keyPrefix,
+      token,
+      authorization: `Bearer ${token}`,
+      mcpUrl,
+      expiresAt: row.expiresAt?.toISOString() ?? null,
+      createdAt: row.createdAt.toISOString(),
+    };
+  }
+
+  async listApiKeys(user: JwtPayload): Promise<ApiKeyListItem[]> {
+    const rows = await this.apiKeys.find({
+      where: { userId: user.sub, tenantId: user.tenantId, revokedAt: IsNull() },
+      order: { createdAt: 'DESC' },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      keyPrefix: row.keyPrefix,
+      scopes: row.scopes ?? ['mcp'],
+      lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
+      expiresAt: row.expiresAt?.toISOString() ?? null,
+      createdAt: row.createdAt.toISOString(),
+    }));
+  }
+
+  async revokeApiKey(user: JwtPayload, id: string): Promise<{ success: boolean }> {
+    const row = await this.apiKeys.findOne({
+      where: { id, userId: user.sub, tenantId: user.tenantId, revokedAt: IsNull() },
+    });
+    if (!row) throw new BadRequestException('Chave não encontrada');
+    row.revokedAt = new Date();
+    await this.apiKeys.save(row);
+    return { success: true };
+  }
+
+  async validateApiKey(rawToken: string): Promise<JwtPayload | null> {
+    if (!rawToken.startsWith('lm_')) return null;
+    const parts = rawToken.split('_');
+    if (parts.length < 3) return null;
+    const keyPrefix = parts[1];
+    if (!keyPrefix || keyPrefix.length < 4) return null;
+
+    const row = await this.apiKeys.findOne({
+      where: { keyPrefix, revokedAt: IsNull() },
+    });
+    if (!row) return null;
+    if (row.expiresAt && row.expiresAt.getTime() < Date.now()) return null;
+
+    const hash = createHash('sha256').update(rawToken).digest('hex');
+    if (hash !== row.keyHash) return null;
+
+    const membership = await this.memberships.findOne({
+      where: { userId: row.userId, tenantId: row.tenantId, status: 'ACTIVE' },
+    });
+    if (!membership) return null;
+
+    const user = await this.users.findOne({ where: { id: row.userId } });
+    if (!user) return null;
+
+    // fire-and-forget last used
+    void this.apiKeys.update(row.id, { lastUsedAt: new Date() });
+
+    return {
+      sub: user.id,
+      email: user.email,
+      tenantId: row.tenantId,
+      role: membership.role as Role,
+    };
+  }
+
+  private resolveMcpUrl(): string {
+    const appUrl = (this.config.get<string>('APP_URL') ?? 'http://localhost:3001').replace(
+      /\/$/,
+      '',
+    );
+    return `${appUrl}/api/mcp`;
   }
 
   private async issueTokens(

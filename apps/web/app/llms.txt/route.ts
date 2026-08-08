@@ -35,7 +35,13 @@ Fornecedores, consultorias e equipes comerciais que vendem ao setor público bra
 - Criar conta: ${absoluteUrl("/register")}
 - Entrar: ${absoluteUrl("/login")}
 - Sitemap: ${absoluteUrl("/sitemap.xml")}
+- MCP (Model Context Protocol): ${absoluteUrl("/api/mcp")}
 - Organização: ${siteConfig.org.url}
+
+## MCP
+
+Agentes compatíveis com MCP podem conectar em \`${absoluteUrl("/api/mcp")}\` (Streamable HTTP).
+Gere a Authorization em Configurações da conta (\`Bearer lm_…\`). Documentação: docs/13-mcp-web.md.
 
 ## Contato
 

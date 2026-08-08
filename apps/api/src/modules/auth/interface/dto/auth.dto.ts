@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsInt, IsOptional, IsString, Max, Min, MinLength, MaxLength } from 'class-validator';
 
 export class RegisterDto {
   @ApiProperty({ example: 'marina@empresa.com' })
@@ -128,4 +128,68 @@ export class MfaSetupDto {
 
   @ApiProperty()
   otpauthUrl!: string;
+}
+
+export class CreateApiKeyDto {
+  @ApiPropertyOptional({ example: 'Cursor MCP' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  name?: string;
+
+  @ApiPropertyOptional({ description: 'Validade em dias (padrão 365; 0 = sem expiração)', default: 365 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(3650)
+  expiresInDays?: number;
+}
+
+export class ApiKeyCreatedDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  keyPrefix!: string;
+
+  @ApiProperty({ description: 'Token completo — exibido apenas na criação' })
+  token!: string;
+
+  @ApiProperty({ description: 'Valor pronto para o header Authorization' })
+  authorization!: string;
+
+  @ApiProperty()
+  mcpUrl!: string;
+
+  @ApiPropertyOptional()
+  expiresAt?: string | null;
+
+  @ApiProperty()
+  createdAt!: string;
+}
+
+export class ApiKeyListItemDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  keyPrefix!: string;
+
+  @ApiProperty()
+  scopes!: string[];
+
+  @ApiPropertyOptional()
+  lastUsedAt?: string | null;
+
+  @ApiPropertyOptional()
+  expiresAt?: string | null;
+
+  @ApiProperty()
+  createdAt!: string;
 }

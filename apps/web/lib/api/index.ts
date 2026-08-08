@@ -23,6 +23,8 @@ import type {
   Tenant,
   TenantKeyword,
   TenantMember,
+  ApiKeyListItem,
+  ApiKeyCreated,
 } from "./types";
 
 export const authApi = {
@@ -44,6 +46,14 @@ export const authApi = {
     fetch("/api/auth/logout", { method: "POST", credentials: "include" }),
   refresh: () =>
     fetch("/api/auth/refresh", { method: "POST", credentials: "include" }),
+};
+
+export const apiKeysApi = {
+  list: () => apiRequest<ApiKeyListItem[]>("/auth/api-keys"),
+  create: (input?: { name?: string; expiresInDays?: number }) =>
+    apiRequest<ApiKeyCreated>("/auth/api-keys", { method: "POST", body: input ?? {} }),
+  revoke: (id: string) =>
+    apiRequest<{ success: boolean }>(`/auth/api-keys/${id}`, { method: "DELETE" }),
 };
 
 export const dashboardApi = {
