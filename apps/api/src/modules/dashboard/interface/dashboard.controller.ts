@@ -14,7 +14,7 @@ export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 
   @Get('kpis')
-  @Roles(Role.USER)
+  @Roles(Role.MANAGER)
   @ApiOperation({ summary: 'KPIs do tenant' })
   kpis(@CurrentTenant() tenantId: string) {
     return this.dashboard.getKpis(tenantId);

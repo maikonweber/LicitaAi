@@ -1,6 +1,7 @@
 import { apiDownload, apiRequest } from "./client";
 import type {
   AlertRule,
+  AiUsageRecord,
   AuthResponse,
   BillablePlanId,
   BuscarLicitacoesFilters,
@@ -11,13 +12,18 @@ import type {
   DashboardKpis,
   DocumentSearchResult,
   DocumentStatus,
+  IndexedDocument,
   Invoice,
   Licitacao,
+  ListAiUsageFilters,
+  ListDocumentsFilters,
+  ListResumosFilters,
   LoginInput,
   NotificationChannels,
   PaginatedResult,
   Plan,
   RegisterInput,
+  ResumoIaListItem,
   ResumoIaResult,
   Subscription,
   Tenant,
@@ -46,6 +52,18 @@ export const authApi = {
     fetch("/api/auth/logout", { method: "POST", credentials: "include" }),
   refresh: () =>
     fetch("/api/auth/refresh", { method: "POST", credentials: "include" }),
+  forgotPassword: (email: string) =>
+    apiRequest<{ success: boolean }>("/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+      skipAuth: true,
+    }),
+  resetPassword: (token: string, password: string) =>
+    apiRequest<{ success: boolean }>("/auth/reset-password", {
+      method: "POST",
+      body: { token, password },
+      skipAuth: true,
+    }),
 };
 
 export const apiKeysApi = {
@@ -90,9 +108,32 @@ export const alertsApi = {
 export const aiApi = {
   gerarResumo: (licitacaoId: string) =>
     apiRequest<ResumoIaResult>(`/ai/licitacoes/${licitacaoId}/resumo`, { method: "POST" }),
+  listUsage: (filters: ListAiUsageFilters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.feature) params.set("feature", filters.feature);
+    if (filters.cursor) params.set("cursor", filters.cursor);
+    if (filters.limit) params.set("limit", String(filters.limit));
+    const qs = params.toString();
+    return apiRequest<PaginatedResult<AiUsageRecord>>(`/ai/usage${qs ? `?${qs}` : ""}`);
+  },
+  listResumos: (filters: ListResumosFilters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.cursor) params.set("cursor", filters.cursor);
+    if (filters.limit) params.set("limit", String(filters.limit));
+    const qs = params.toString();
+    return apiRequest<PaginatedResult<ResumoIaListItem>>(`/ai/resumos${qs ? `?${qs}` : ""}`);
+  },
 };
 
 export const documentsApi = {
+  list: (filters: ListDocumentsFilters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.status) params.set("status", filters.status);
+    if (filters.cursor) params.set("cursor", filters.cursor);
+    if (filters.limit) params.set("limit", String(filters.limit));
+    const qs = params.toString();
+    return apiRequest<PaginatedResult<IndexedDocument>>(`/documents${qs ? `?${qs}` : ""}`);
+  },
   search: (q: string, licitacaoId?: string) => {
     const params = new URLSearchParams({ q });
     if (licitacaoId) params.set("licitacaoId", licitacaoId);

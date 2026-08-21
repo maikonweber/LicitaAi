@@ -37,3 +37,6 @@ keys/
 
 # docker volumes (local)
 docker/volumes/
+
+# local LLM model binaries (large GGUF files, never commit)
+models/

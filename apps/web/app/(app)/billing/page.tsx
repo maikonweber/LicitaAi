@@ -59,8 +59,20 @@ export default function BillingPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Billing</h1>
-        <p className="text-zinc-500">Gerencie seu plano e faturas</p>
+        {canManage ? (
+          <>
+            <h1 className="text-2xl font-bold">Gerenciar plano</h1>
+            <p className="text-zinc-500">Gerencie a assinatura e o faturamento da sua conta</p>
+          </>
+        ) : (
+          <>
+            <h1 className="text-2xl font-bold">Escolha seu plano</h1>
+            <p className="text-zinc-500">
+              Veja os planos disponíveis. Peça a um administrador da conta para assinar ou
+              alterar o plano.
+            </p>
+          </>
+        )}
       </div>
 
       {subLoading ? (
@@ -140,18 +152,24 @@ export default function BillingPage() {
                           {formatPlanFeature(plan.limits.aiTokens, "tokens IA")}
                         </li>
                       </ul>
-                      {plan.billable && canManage && !isCurrent && (
-                        <Button
-                          className="w-full"
-                          onClick={() => subscribeMutation.mutate(plan.id as BillablePlanId)}
-                          disabled={subscribeMutation.isPending}
-                        >
-                          {subscribeMutation.isPending ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            "Assinar"
-                          )}
-                        </Button>
+                      {plan.billable && !isCurrent && (
+                        canManage ? (
+                          <Button
+                            className="w-full"
+                            onClick={() => subscribeMutation.mutate(plan.id as BillablePlanId)}
+                            disabled={subscribeMutation.isPending}
+                          >
+                            {subscribeMutation.isPending ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              "Assinar"
+                            )}
+                          </Button>
+                        ) : (
+                          <p className="text-xs text-zinc-400">
+                            Peça a um administrador para assinar
+                          </p>
+                        )
                       )}
                     </CardContent>
                   </Card>

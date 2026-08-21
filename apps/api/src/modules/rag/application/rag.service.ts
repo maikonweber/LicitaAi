@@ -7,11 +7,26 @@ import { randomUUID } from 'crypto';
 import { DocumentoOrmEntity, LicitacaoOrmEntity } from '@licitamais/database';
 import { MinioStorageService } from '@licitamais/storage';
 import { RagIndexerService } from '@licitamais/rag-core';
+import { PaginatedResult } from '@licitamais/shared-kernel';
 import { QUEUE_RAG } from '../../queue/queue.module';
 
 export interface RagIndexJobData {
   tenantId: string;
   documentId: string;
+}
+
+export interface DocumentListItemDto {
+  id: string;
+  licitacaoId?: string;
+  nome: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  pages?: number;
+  status: string;
+  pncpDocId?: string;
+  fonte: 'pncp' | 'upload';
+  hasStoredFile: boolean;
+  createdAt: Date;
 }
 
 @Injectable()
@@ -25,6 +40,51 @@ export class RagService {
     private readonly ragIndexer: RagIndexerService,
     @InjectQueue(QUEUE_RAG) private readonly ragQueue: Queue<RagIndexJobData>,
   ) {}
+
+  async listDocuments(
+    tenantId: string,
+    params: { status?: string; cursor?: string; limit?: number },
+  ): Promise<PaginatedResult<DocumentListItemDto>> {
+    const limit = Math.min(params.limit ?? 20, 100);
+    const qb = this.documentos
+      .createQueryBuilder('d')
+      .where('d.tenant_id = :tenantId', { tenantId })
+      .orderBy('d.created_at', 'DESC')
+      .take(limit + 1);
+
+    if (params.status) {
+      qb.andWhere('d.status = :status', { status: params.status });
+    }
+    if (params.cursor) {
+      qb.andWhere('d.id < :cursor', { cursor: params.cursor });
+    }
+
+    const rows = await qb.getMany();
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const data = page.map((d) => this.toDocumentListItem(d));
+
+    return {
+      data,
+      meta: { limit, nextCursor: hasMore ? page[page.length - 1]?.id : undefined },
+    };
+  }
+
+  private toDocumentListItem(d: DocumentoOrmEntity): DocumentListItemDto {
+    return {
+      id: d.id,
+      licitacaoId: d.licitacaoId,
+      nome: d.nome,
+      mimeType: d.mimeType,
+      sizeBytes: d.sizeBytes != null ? Number(d.sizeBytes) : undefined,
+      pages: d.pages,
+      status: d.status,
+      pncpDocId: d.pncpDocId,
+      fonte: d.pncpDocId ? 'pncp' : 'upload',
+      hasStoredFile: Boolean(d.storageKey && !d.storageKey.startsWith('inline/')),
+      createdAt: d.createdAt,
+    };
+  }
 
   async uploadPdf(input: {
     tenantId: string;

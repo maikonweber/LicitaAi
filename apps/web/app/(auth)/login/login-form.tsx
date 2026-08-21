@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
+import { Loader2, Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authApi } from "@/lib/api";
@@ -60,16 +60,18 @@ export default function LoginForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Entrar</CardTitle>
-        <CardDescription>Acesse sua conta para monitorar licitações</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {/* Sem <form> nativo — evita navegação GET/POST com senha na URL */}
-        <div className="space-y-4" onKeyDown={onKeyDown}>
-          <div className="space-y-2">
-            <Label htmlFor="email">E-mail</Label>
+    <div>
+      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Acesse sua conta</h1>
+      <p className="mt-1.5 text-sm text-zinc-500">
+        Informe suas credenciais para acompanhar as licitações.
+      </p>
+
+      {/* Sem <form> nativo — evita navegação GET/POST com senha na URL */}
+      <div className="mt-8 space-y-4" onKeyDown={onKeyDown}>
+        <div className="space-y-2">
+          <Label htmlFor="email">E-mail</Label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="email"
               name="email"
@@ -79,10 +81,22 @@ export default function LoginForm() {
               defaultValue={defaultEmail}
               placeholder="marina@empresa.com"
               autoComplete="email"
+              className="pl-9"
             />
           </div>
-          <div className="space-y-2">
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
             <Label htmlFor="password">Senha</Label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-emerald-700 hover:text-emerald-800"
+            >
+              Esqueceu a senha?
+            </Link>
+          </div>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
               id="password"
               name="password"
@@ -91,19 +105,26 @@ export default function LoginForm() {
               minLength={8}
               ref={passwordRef}
               autoComplete="current-password"
+              className="pl-9"
             />
           </div>
-          <Button type="button" className="w-full" disabled={loading} onClick={() => void handleLogin()}>
-            {loading ? "Entrando..." : "Entrar"}
-          </Button>
         </div>
-        <p className="mt-4 text-center text-sm text-zinc-500">
-          Não tem conta?{" "}
-          <Link href="/register" className="font-medium text-zinc-900 underline">
-            Cadastre-se
-          </Link>
-        </p>
-      </CardContent>
-    </Card>
+        <Button
+          type="button"
+          className="w-full bg-emerald-600 hover:bg-emerald-700"
+          disabled={loading}
+          onClick={() => void handleLogin()}
+        >
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Entrar"}
+        </Button>
+      </div>
+
+      <p className="mt-6 text-center text-sm text-zinc-500">
+        Não tem conta?{" "}
+        <Link href="/register" className="font-medium text-emerald-700 hover:text-emerald-800">
+          Cadastre-se
+        </Link>
+      </p>
+    </div>
   );
 }

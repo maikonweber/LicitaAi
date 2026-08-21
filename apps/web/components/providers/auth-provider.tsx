@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth/store";
 import type { AuthUser } from "@/lib/api/types";
@@ -57,12 +57,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useLogout() {
-  const router = useRouter();
   const clearAuth = useAuthStore((s) => s.clearAuth);
 
   return async () => {
     await authApi.logout();
     clearAuth();
-    router.push("/login");
+    // Hard navigation on purpose: a client-side router.push("/login") can
+    // reuse the App Router's cache for a previously-visited route instead of
+    // re-hitting the server, so middleware never gets a chance to re-check
+    // the now-cleared session cookie — the user ends up bounced right back
+    // into the app instead of landing on the login screen.
+    window.location.href = "/login";
   };
 }

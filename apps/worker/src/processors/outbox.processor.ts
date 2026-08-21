@@ -68,8 +68,9 @@ export class OutboxProcessor extends WorkerHost {
         t.name,
         { eventType, ...payload },
         {
-          jobId: `${job.id}:${t.queue.name}`,
+          jobId: `${job.id}-${t.queue.name}`,
           removeOnComplete: 1000,
+          removeOnFail: 1000,
           attempts: Number(process.env.QUEUE_MAX_ATTEMPTS ?? 5),
           backoff: { type: 'exponential', delay: 2000 },
         },

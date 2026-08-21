@@ -3,9 +3,21 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LicitacaoOrmEntity, ResumoIaOrmEntity } from '@licitamais/database';
 import { LLM_GATEWAY, LlmGateway } from '@licitamais/llm';
+import { PaginatedResult } from '@licitamais/shared-kernel';
 import { AiUsageService } from '../../llm/application/ai-usage.service';
 import { QuotaService } from '../../billing/application/quota.service';
 import { RESUMO_JSON_SCHEMA, ResumoIaResult } from '../domain/resumo.schema';
+
+const EXCERPT_MAX_LEN = 240;
+
+export interface ResumoListItemDto {
+  id: string;
+  licitacaoId: string;
+  excerpt?: string;
+  risco?: string;
+  model?: string;
+  createdAt: Date;
+}
 
 @Injectable()
 export class IaService {
@@ -18,6 +30,48 @@ export class IaService {
     private readonly aiUsage: AiUsageService,
     private readonly quota: QuotaService,
   ) {}
+
+  async listResumos(
+    tenantId: string,
+    params: { cursor?: string; limit?: number },
+  ): Promise<PaginatedResult<ResumoListItemDto>> {
+    const limit = Math.min(params.limit ?? 20, 100);
+    const qb = this.resumos
+      .createQueryBuilder('r')
+      .where('r.tenant_id = :tenantId', { tenantId })
+      .orderBy('r.created_at', 'DESC')
+      .take(limit + 1);
+
+    if (params.cursor) {
+      qb.andWhere('r.id < :cursor', { cursor: params.cursor });
+    }
+
+    const rows = await qb.getMany();
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const data = page.map((r) => this.toListItem(r));
+
+    return {
+      data,
+      meta: { limit, nextCursor: hasMore ? page[page.length - 1]?.id : undefined },
+    };
+  }
+
+  private toListItem(r: ResumoIaOrmEntity): ResumoListItemDto {
+    const excerpt = r.objeto
+      ? r.objeto.length > EXCERPT_MAX_LEN
+        ? `${r.objeto.slice(0, EXCERPT_MAX_LEN)}…`
+        : r.objeto
+      : undefined;
+    return {
+      id: r.id,
+      licitacaoId: r.licitacaoId,
+      excerpt,
+      risco: r.risco,
+      model: r.model,
+      createdAt: r.createdAt,
+    };
+  }
 
   async gerarResumo(tenantId: string, licitacaoId: string): Promise<ResumoIaResult> {
     const cached = await this.resumos.findOne({ where: { tenantId, licitacaoId } });

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapsible } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -238,239 +239,244 @@ export default function LicitacoesPage() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Palavras-chave de monitoramento</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-zinc-500">
-            O worker PNCP só grava editais que casem com estas palavras (união de todas as
-            organizações). Máx. 10 ativas por conta.
-          </p>
-          <form
-            className="grid gap-3 sm:grid-cols-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (kw.trim().length >= 2) createKw.mutate();
-            }}
+        <CardContent className="p-6">
+          <Collapsible
+            title="Palavras-chave de monitoramento"
+            summary={`${keywords?.length ?? 0} palavra(s)-chave`}
+            defaultOpen={false}
           >
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="kw">Palavra-chave</Label>
-              <Input
-                id="kw"
-                placeholder="ex: tecnologia"
-                value={kw}
-                onChange={(e) => setKw(e.target.value)}
-                required
-                minLength={2}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="kw-uf">UF (opcional)</Label>
-              <Input
-                id="kw-uf"
-                placeholder="SP"
-                maxLength={2}
-                value={kwUf}
-                onChange={(e) => setKwUf(e.target.value)}
-              />
-            </div>
-            <div className="flex items-end">
-              <Button type="submit" className="w-full" disabled={createKw.isPending}>
-                {createKw.isPending ? "Salvando..." : "Adicionar"}
-              </Button>
-            </div>
-          </form>
+            <div className="space-y-4">
+              <p className="text-sm text-zinc-500">
+                O worker PNCP só grava editais que casem com estas palavras (união de todas as
+                organizações). Máx. 10 ativas por conta.
+              </p>
+              <form
+                className="grid gap-3 sm:grid-cols-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (kw.trim().length >= 2) createKw.mutate();
+                }}
+              >
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="kw">Palavra-chave</Label>
+                  <Input
+                    id="kw"
+                    placeholder="ex: tecnologia"
+                    value={kw}
+                    onChange={(e) => setKw(e.target.value)}
+                    required
+                    minLength={2}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="kw-uf">UF (opcional)</Label>
+                  <Input
+                    id="kw-uf"
+                    placeholder="SP"
+                    maxLength={2}
+                    value={kwUf}
+                    onChange={(e) => setKwUf(e.target.value)}
+                  />
+                </div>
+                <div className="flex items-end">
+                  <Button type="submit" className="w-full" disabled={createKw.isPending}>
+                    {createKw.isPending ? "Salvando..." : "Adicionar"}
+                  </Button>
+                </div>
+              </form>
 
-          {keywordsLoading ? (
-            <Skeleton className="h-10 w-full" />
-          ) : keywords?.length ? (
-            <div className="flex flex-wrap gap-2">
-              {keywords.map((k) => (
-                <Badge key={k.id} variant="outline" className="gap-2 px-3 py-1.5">
-                  <span>
-                    {k.keyword}
-                    {k.uf ? ` · ${k.uf}` : ""}
-                    {!k.active ? " (inativa)" : ""}
-                  </span>
-                  <button
-                    type="button"
-                    className="text-zinc-400 hover:text-zinc-900"
-                    onClick={() => removeKw.mutate(k.id)}
-                    aria-label={`Remover ${k.keyword}`}
-                  >
-                    ×
-                  </button>
-                </Badge>
-              ))}
+              {keywordsLoading ? (
+                <Skeleton className="h-10 w-full" />
+              ) : keywords?.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {keywords.map((k) => (
+                    <Badge key={k.id} variant="outline" className="gap-2 px-3 py-1.5">
+                      <span>
+                        {k.keyword}
+                        {k.uf ? ` · ${k.uf}` : ""}
+                        {!k.active ? " (inativa)" : ""}
+                      </span>
+                      <button
+                        type="button"
+                        className="text-zinc-400 hover:text-zinc-900"
+                        onClick={() => removeKw.mutate(k.id)}
+                        aria-label={`Remover ${k.keyword}`}
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  Nenhuma palavra-chave ainda. Cadastre para iniciar a sincronização.
+                </p>
+              )}
             </div>
-          ) : (
-            <p className="text-sm text-zinc-500">
-              Nenhuma palavra-chave ainda. Cadastre para iniciar a sincronização.
-            </p>
-          )}
+          </Collapsible>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
-          <CardTitle className="text-base">Filtros</CardTitle>
-          {chips.length > 0 && (
-            <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
-              Limpar filtros
-            </Button>
-          )}
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form onSubmit={handleSearch} className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="q">Objeto</Label>
-              <Input
-                id="q"
-                placeholder="Palavra-chave no objeto..."
-                value={form.q}
-                onChange={(e) => updateForm("q", e.target.value)}
-              />
-            </div>
+        <CardContent className="p-6">
+          <Collapsible
+            title="Filtros"
+            summary={chips.length > 0 ? `${chips.length} filtro(s) ativo(s)` : "Nenhum filtro ativo"}
+            defaultOpen={false}
+          >
+            <div className="space-y-4">
+              <form onSubmit={handleSearch} className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="q">Objeto</Label>
+                  <Input
+                    id="q"
+                    placeholder="Palavra-chave no objeto..."
+                    value={form.q}
+                    onChange={(e) => updateForm("q", e.target.value)}
+                  />
+                </div>
 
-            <div className="space-y-2">
-              <Label>UF</Label>
-              <Select
-                value={form.uf || "__all__"}
-                onValueChange={(v) => updateForm("uf", v === "__all__" ? "" : v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Todas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">Todas</SelectItem>
-                  {UFS.map((u) => (
-                    <SelectItem key={u} value={u}>
-                      {u}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="municipio">Município</Label>
-              <Input
-                id="municipio"
-                placeholder="São Paulo"
-                value={form.municipio}
-                onChange={(e) => updateForm("municipio", e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Modalidade</Label>
-              <Select
-                value={form.modalidade || "__all__"}
-                onValueChange={(v) => updateForm("modalidade", v === "__all__" ? "" : v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Todas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">Todas</SelectItem>
-                  {MODALIDADES.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Situação</Label>
-              <Select
-                value={form.situacao || "__all__"}
-                onValueChange={(v) => updateForm("situacao", v === "__all__" ? "" : v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Todas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">Todas</SelectItem>
-                  {SITUACOES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="valorMin">Valor mínimo (R$)</Label>
-              <Input
-                id="valorMin"
-                inputMode="decimal"
-                placeholder="0"
-                value={form.valorMin}
-                onChange={(e) => updateForm("valorMin", e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="valorMax">Valor máximo (R$)</Label>
-              <Input
-                id="valorMax"
-                inputMode="decimal"
-                placeholder="1000000"
-                value={form.valorMax}
-                onChange={(e) => updateForm("valorMax", e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="publicadaDe">Publicação de</Label>
-              <Input
-                id="publicadaDe"
-                type="date"
-                value={form.publicadaDe}
-                onChange={(e) => updateForm("publicadaDe", e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="publicadaAte">Publicação até</Label>
-              <Input
-                id="publicadaAte"
-                type="date"
-                value={form.publicadaAte}
-                onChange={(e) => updateForm("publicadaAte", e.target.value)}
-              />
-            </div>
-
-            <div className="flex items-end gap-2 md:col-span-2 xl:col-span-4">
-              <Button type="submit" disabled={isFetching}>
-                {isFetching ? "Buscando..." : "Buscar"}
-              </Button>
-              <Button type="button" variant="outline" onClick={clearFilters}>
-                Limpar
-              </Button>
-            </div>
-          </form>
-
-          {chips.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {chips.map((chip) => (
-                <Badge key={chip.key} variant="outline" className="gap-2 px-3 py-1.5">
-                  <span>{chip.label}</span>
-                  <button
-                    type="button"
-                    className="text-zinc-400 hover:text-zinc-900"
-                    onClick={() => removeChip(chip.key)}
-                    aria-label={`Remover filtro ${chip.label}`}
+                <div className="space-y-2">
+                  <Label>UF</Label>
+                  <Select
+                    value={form.uf || "__all__"}
+                    onValueChange={(v) => updateForm("uf", v === "__all__" ? "" : v)}
                   >
-                    ×
-                  </button>
-                </Badge>
-              ))}
+                    <SelectTrigger>
+                      <SelectValue placeholder="Todas" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__all__">Todas</SelectItem>
+                      {UFS.map((u) => (
+                        <SelectItem key={u} value={u}>
+                          {u}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="municipio">Município</Label>
+                  <Input
+                    id="municipio"
+                    placeholder="São Paulo"
+                    value={form.municipio}
+                    onChange={(e) => updateForm("municipio", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Modalidade</Label>
+                  <Select
+                    value={form.modalidade || "__all__"}
+                    onValueChange={(v) => updateForm("modalidade", v === "__all__" ? "" : v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Todas" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__all__">Todas</SelectItem>
+                      {MODALIDADES.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {m}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Situação</Label>
+                  <Select
+                    value={form.situacao || "__all__"}
+                    onValueChange={(v) => updateForm("situacao", v === "__all__" ? "" : v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Todas" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__all__">Todas</SelectItem>
+                      {SITUACOES.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="valorMin">Valor mínimo (R$)</Label>
+                  <Input
+                    id="valorMin"
+                    inputMode="decimal"
+                    placeholder="0"
+                    value={form.valorMin}
+                    onChange={(e) => updateForm("valorMin", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="valorMax">Valor máximo (R$)</Label>
+                  <Input
+                    id="valorMax"
+                    inputMode="decimal"
+                    placeholder="1000000"
+                    value={form.valorMax}
+                    onChange={(e) => updateForm("valorMax", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="publicadaDe">Publicação de</Label>
+                  <Input
+                    id="publicadaDe"
+                    type="date"
+                    value={form.publicadaDe}
+                    onChange={(e) => updateForm("publicadaDe", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="publicadaAte">Publicação até</Label>
+                  <Input
+                    id="publicadaAte"
+                    type="date"
+                    value={form.publicadaAte}
+                    onChange={(e) => updateForm("publicadaAte", e.target.value)}
+                  />
+                </div>
+
+                <div className="flex items-end gap-2 md:col-span-2 xl:col-span-4">
+                  <Button type="submit" disabled={isFetching}>
+                    {isFetching ? "Buscando..." : "Buscar"}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={clearFilters}>
+                    Limpar
+                  </Button>
+                </div>
+              </form>
+
+              {chips.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {chips.map((chip) => (
+                    <Badge key={chip.key} variant="outline" className="gap-2 px-3 py-1.5">
+                      <span>{chip.label}</span>
+                      <button
+                        type="button"
+                        className="text-zinc-400 hover:text-zinc-900"
+                        onClick={() => removeChip(chip.key)}
+                        aria-label={`Remover filtro ${chip.label}`}
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          </Collapsible>
         </CardContent>
       </Card>
 

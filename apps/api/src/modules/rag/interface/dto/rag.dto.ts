@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -11,6 +12,8 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+
+export const DOCUMENTO_STATUSES = ['PENDING', 'PROCESSING', 'INDEXED', 'FAILED'] as const;
 
 export class IngestTextDto {
   @ApiProperty()
@@ -101,4 +104,24 @@ export class SearchDto {
   @Min(1)
   @Max(20)
   topK?: number;
+}
+
+export class ListDocumentsDto {
+  @ApiPropertyOptional({ enum: DOCUMENTO_STATUSES, description: 'Filtrar por status de indexação' })
+  @IsOptional()
+  @IsIn(DOCUMENTO_STATUSES)
+  status?: (typeof DOCUMENTO_STATUSES)[number];
+
+  @ApiPropertyOptional({ description: 'Cursor opaco (id do último item da página anterior)' })
+  @IsOptional()
+  @IsString()
+  cursor?: string;
+
+  @ApiPropertyOptional({ default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
 }

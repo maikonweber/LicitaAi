@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Building2, Loader2, Lock, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authApi } from "@/lib/api";
@@ -47,40 +47,70 @@ export default function RegisterForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Criar conta</CardTitle>
-        <CardDescription>Comece a monitorar licitações com IA</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Seu nome</Label>
-            <Input id="name" name="name" required placeholder="Marina Silva" />
+    <div>
+      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Crie sua conta</h1>
+      <p className="mt-1.5 text-sm text-zinc-500">
+        Comece a monitorar licitações públicas com IA.
+      </p>
+
+      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Seu nome</Label>
+          <div className="relative">
+            <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input id="name" name="name" required placeholder="Marina Silva" className="pl-9" />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="orgName">Nome da empresa</Label>
-            <Input id="orgName" name="orgName" required placeholder="Empresa TI Ltda" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="orgName">Nome da empresa</Label>
+          <div className="relative">
+            <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input id="orgName" name="orgName" required placeholder="Empresa TI Ltda" className="pl-9" />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">E-mail</Label>
-            <Input id="email" name="email" type="email" required placeholder="marina@empresa.com" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">E-mail</Label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              required
+              placeholder="marina@empresa.com"
+              className="pl-9"
+            />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Senha</Label>
-            <Input id="password" name="password" type="password" required minLength={8} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Senha</Label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              required
+              minLength={8}
+              className="pl-9"
+            />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Criando..." : "Criar conta"}
-          </Button>
-        </form>
-        <p className="mt-4 text-center text-sm text-zinc-500">
-          Já tem conta?{" "}
-          <Link href="/login" className="font-medium text-zinc-900 underline">
-            Entrar
-          </Link>
-        </p>
-      </CardContent>
-    </Card>
+        </div>
+        <Button
+          type="submit"
+          className="w-full bg-emerald-600 hover:bg-emerald-700"
+          disabled={loading}
+        >
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Criar conta"}
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-zinc-500">
+        Já tem conta?{" "}
+        <Link href="/login" className="font-medium text-emerald-700 hover:text-emerald-800">
+          Entrar
+        </Link>
+      </p>
+    </div>
   );
 }

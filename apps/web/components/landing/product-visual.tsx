@@ -1,13 +1,23 @@
-export function ProductVisual() {
+import { cn } from "@/lib/utils";
+
+export function ProductVisual({ fillParent = true }: { fillParent?: boolean }) {
   return (
     <div
-      className="landing-visual relative h-full w-full overflow-hidden"
+      className={cn(
+        "landing-visual relative w-full overflow-hidden",
+        fillParent && "h-full",
+      )}
       aria-hidden="true"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_10%,rgba(16,185,129,0.28),transparent_45%),radial-gradient(ellipse_at_80%_0%,rgba(15,61,46,0.35),transparent_40%),linear-gradient(165deg,#071512_0%,#0d2a22_42%,#123d31_100%)]" />
       <div className="landing-grid absolute inset-0 opacity-40" />
 
-      <div className="absolute inset-0 flex items-end justify-center px-4 pb-0 pt-16 sm:px-8 lg:px-16">
+      <div
+        className={cn(
+          "flex justify-center px-4 pt-16 sm:px-8 lg:px-16",
+          fillParent ? "absolute inset-0 items-end pb-0" : "pb-10",
+        )}
+      >
         <div className="landing-float w-full max-w-5xl origin-bottom">
           <div className="overflow-hidden rounded-t-2xl border border-white/15 bg-[#0a1f1a]/90 shadow-[0_-24px_80px_rgba(0,0,0,0.35)] backdrop-blur-sm">
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
@@ -64,7 +74,9 @@ export function ProductVisual() {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--landing-bg)] to-transparent" />
+      {fillParent && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--landing-bg)] to-transparent" />
+      )}
     </div>
   );
 }

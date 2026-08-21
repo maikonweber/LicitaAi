@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { LandingJsonLd } from "@/components/landing/json-ld";
 import { ProductVisual } from "@/components/landing/product-visual";
@@ -69,20 +70,21 @@ export function HomePage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <Link
             href="/"
-            className="font-[family-name:var(--font-landing-display)] text-lg font-semibold tracking-tight text-white"
+            className="flex items-center gap-2 font-[family-name:var(--font-landing-display)] text-lg font-semibold tracking-tight text-white"
           >
+            <Image src="/logo-mark.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" priority />
             {siteConfig.name}
           </Link>
           <nav className="flex items-center gap-2 sm:gap-3">
             <Link
               href={siteConfig.links.login}
-              className="rounded-md px-3 py-2 text-sm text-emerald-50/85 transition hover:text-white"
+              className="flex h-11 items-center rounded-md px-3 text-sm text-emerald-50/85 transition hover:text-white"
             >
               Entrar
             </Link>
             <Link
               href={siteConfig.links.register}
-              className="rounded-md bg-emerald-400 px-3.5 py-2 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300"
+              className="flex h-11 items-center rounded-md bg-emerald-400 px-3.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300"
             >
               Começar grátis
             </Link>
@@ -92,12 +94,13 @@ export function HomePage() {
 
       <main>
         {/* Hero: one composition — brand, headline, sentence, CTAs, full-bleed visual */}
-        <section className="relative min-h-[100svh] overflow-hidden">
-          <div className="absolute inset-0">
+        <section className="relative overflow-hidden bg-[#071512] lg:min-h-[100svh] lg:bg-transparent">
+          {/* Desktop: immersive full-bleed visual behind the text (plenty of vertical room) */}
+          <div className="absolute inset-0 hidden lg:block">
             <ProductVisual />
           </div>
 
-          <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-start px-5 pb-48 pt-28 sm:px-8 sm:pt-32 lg:pb-56 lg:pt-36">
+          <div className="relative z-10 mx-auto flex max-w-6xl flex-col justify-start px-5 pb-10 pt-28 sm:px-8 sm:pt-32 lg:min-h-[100svh] lg:pb-56 lg:pt-36">
             <h1 className="landing-reveal font-[family-name:var(--font-landing-display)] text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
               {siteConfig.name}
             </h1>
@@ -127,6 +130,13 @@ export function HomePage() {
                 Como funciona
               </Link>
             </div>
+          </div>
+
+          {/* Mobile/tablet: visual shown in normal flow below the text, never overlapping it.
+              Natural height (not a guessed fixed value) since the card's internal grid
+              collapses to a single stacked column below lg and is taller than on desktop. */}
+          <div className="relative lg:hidden">
+            <ProductVisual fillParent={false} />
           </div>
         </section>
 
@@ -221,7 +231,7 @@ export function HomePage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300/90">
                   Cursor · mcp.json
                 </p>
-                <pre className="mt-3 overflow-x-auto text-xs leading-relaxed text-emerald-100/90">{`{
+                <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-emerald-100/90">{`{
   "mcpServers": {
     "licitamais": {
       "url": "${siteConfig.url}/api/mcp",
@@ -233,7 +243,7 @@ export function HomePage() {
 }`}</pre>
                 <Link
                   href={siteConfig.links.register}
-                  className="mt-5 inline-flex h-10 items-center rounded-md bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300"
+                  className="mt-5 inline-flex h-11 items-center rounded-md bg-emerald-400 px-4 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300"
                 >
                   Criar conta e gerar token
                 </Link>
@@ -276,7 +286,7 @@ export function HomePage() {
                     </p>
                     <Link
                       href={siteConfig.links.register}
-                      className="inline-flex h-10 items-center rounded-md bg-emerald-950 px-4 text-sm font-medium text-emerald-50 transition hover:bg-emerald-900"
+                      className="inline-flex h-11 items-center rounded-md bg-emerald-950 px-4 text-sm font-medium text-emerald-50 transition hover:bg-emerald-900"
                     >
                       Assinar
                     </Link>
@@ -311,7 +321,8 @@ export function HomePage() {
       <footer className="border-t border-emerald-950/10 px-5 py-10 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-[family-name:var(--font-landing-display)] text-lg font-semibold">
+            <p className="flex items-center gap-2 font-[family-name:var(--font-landing-display)] text-lg font-semibold">
+              <Image src="/logo-mark.png" alt="" width={28} height={28} className="h-7 w-7 shrink-0" />
               {siteConfig.name}
             </p>
             <p className="mt-1 max-w-sm text-sm text-[var(--landing-muted)]">

@@ -60,6 +60,18 @@ export const envSchema = z.object({
   OPENROUTER_CHAT_MODELS: z.string().optional(),
   OPENROUTER_EMBED_MODEL: z.string().default('openai/text-embedding-3-small'),
 
+  /** Chat gateway strategy: local-only, OpenRouter-only, or local-first with OpenRouter fallback. */
+  LLM_PROVIDER: z.enum(['openrouter', 'llamacpp', 'hybrid']).default('openrouter'),
+  /** Path to a local GGUF model file (relative to repo root or absolute), used when LLM_PROVIDER is 'llamacpp' or 'hybrid'. */
+  LOCAL_LLM_MODEL_PATH: z.string().default('./models/qwen2.5-3b-instruct-q4_k_m.gguf'),
+  /**
+   * Minimum MemAvailable (MB, per /proc/meminfo) required before LlamaCppGateway will lazily
+   * load the local model. Below this, it throws immediately so HybridGateway falls back to
+   * OpenRouter instead of risking an OOM on a shared, swap-less host. See llama-cpp.gateway.ts
+   * for the full justification of the default.
+   */
+  LOCAL_LLM_MIN_FREE_MEM_MB: z.coerce.number().default(2048),
+
   PNCP_BASE_URL: z
     .string()
     .url()

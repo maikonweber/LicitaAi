@@ -19,7 +19,7 @@ import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../common/guards/roles.guard';
 import { CurrentTenant, Roles } from '../../../common/decorators/auth.decorators';
 import { RagService } from '../application/rag.service';
-import { IndexPncpBatchDto, IndexUrlDto, IngestTextDto, SearchDto } from './dto/rag.dto';
+import { IndexPncpBatchDto, IndexUrlDto, IngestTextDto, ListDocumentsDto, SearchDto } from './dto/rag.dto';
 
 @ApiTags('RAG / Documentos')
 @ApiBearerAuth()
@@ -27,6 +27,17 @@ import { IndexPncpBatchDto, IndexUrlDto, IngestTextDto, SearchDto } from './dto/
 @Controller('documents')
 export class RagController {
   constructor(private readonly rag: RagService) {}
+
+  @Get()
+  @Roles(Role.MANAGER)
+  @ApiOperation({ summary: 'Listar documentos indexados do tenant (paginado)' })
+  list(@CurrentTenant() tenantId: string, @Query() dto: ListDocumentsDto) {
+    return this.rag.listDocuments(tenantId, {
+      status: dto.status,
+      cursor: dto.cursor,
+      limit: dto.limit,
+    });
+  }
 
   @Get('search')
   @Roles(Role.USER)

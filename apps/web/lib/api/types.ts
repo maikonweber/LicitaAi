@@ -206,6 +206,59 @@ export interface DocumentStatus {
   chunkCount?: number;
 }
 
+export const DOCUMENTO_STATUSES = ["PENDING", "PROCESSING", "INDEXED", "FAILED"] as const;
+export type DocumentoStatusFilter = (typeof DOCUMENTO_STATUSES)[number];
+
+export interface IndexedDocument {
+  id: string;
+  licitacaoId?: string;
+  nome: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  pages?: number;
+  status: string;
+  pncpDocId?: string;
+  fonte: "pncp" | "upload";
+  hasStoredFile: boolean;
+  createdAt: string;
+}
+
+export interface ListDocumentsFilters {
+  status?: DocumentoStatusFilter;
+  cursor?: string;
+  limit?: number;
+}
+
+export interface AiUsageRecord {
+  id: string;
+  feature: string;
+  model?: string;
+  tokensIn?: number;
+  tokensOut?: number;
+  costUsd?: number;
+  createdAt: string;
+}
+
+export interface ListAiUsageFilters {
+  feature?: string;
+  cursor?: string;
+  limit?: number;
+}
+
+export interface ResumoIaListItem {
+  id: string;
+  licitacaoId: string;
+  excerpt?: string;
+  risco?: string;
+  model?: string;
+  createdAt: string;
+}
+
+export interface ListResumosFilters {
+  cursor?: string;
+  limit?: number;
+}
+
 export interface Plan {
   id: string;
   name: string;
